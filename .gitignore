@@ -1,0 +1,24 @@
+# Python execution artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Local virtual environments and tooling caches
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Generate Art Assets local config and generated batches
+.generate-art-assets/
+GeneratedArt/
+generated-art/
+art-manifest.local.json
+metadata.jsonl
+
+# OS/editor files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

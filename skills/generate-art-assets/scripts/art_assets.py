@@ -1,0 +1,20 @@
+#!/usr/bin/env python3
+from pathlib import Path
+import sys
+
+SCRIPT_DIR = Path(__file__).resolve().parent
+if str(SCRIPT_DIR) not in sys.path:
+    sys.path.insert(0, str(SCRIPT_DIR))
+
+from art_assets_lib.apiyi import generate_image
+from art_assets_lib.cli import main
+from art_assets_lib.config import default_config, default_config_path, load_config, redact_secrets, save_config
+from art_assets_lib.koukoutu import remove_background
+from art_assets_lib.manifest import ManifestError, validate_manifest_data
+from art_assets_lib.meshy import animate, convert, generate_3d, rig
+from art_assets_lib.runner import run_manifest
+from art_assets_lib.ui import start_config_ui_server
+
+
+if __name__ == "__main__":
+    main()
