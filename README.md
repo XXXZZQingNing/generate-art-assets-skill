@@ -1,6 +1,6 @@
 # Generate Art Assets Skill
 
-`generate-art-assets` is a Codex skill for turning real project art slots into AI-generated game and web assets. It helps Codex inspect Unity, Three.js, and web projects, draft an asset manifest, preview prompts for approval, then generate images, UI sprites, cutouts, textures, and Meshy 3D models through the bundled CLI.
+`generate-art-assets` is a Codex skill for turning real project art slots into AI-generated game and web assets. It helps Codex inspect Unity, Three.js, and web projects, draft an asset manifest, preview prompts for approval, then generate images, UI sprites, cutouts, textures, and 3D models through the bundled CLI.
 
 The installable skill lives at:
 
@@ -13,9 +13,10 @@ skills/generate-art-assets
 - Codex with custom skill support.
 - Python 3.10 or newer.
 - API keys only for the providers you plan to use:
-  - APIYI for image generation, including Nano Banana / Gemini-compatible and OpenAI Images-compatible models.
+  - APIYI for image generation. The default model is `gpt-image-2.5-flare` at 3:4 (`1536x2048`) when a call does not set `size`.
   - Koukoutu for background removal.
-  - Meshy for 3D generation, rigging, animation, and conversion.
+  - Tencent Hunyuan 3D for the default 3D generation, rigging, text-to-motion, and conversion path.
+  - Meshy as an optional fallback 3D provider.
 
 API keys are stored in the user's home directory by the configuration UI. Do not commit local config files, manifests with secrets, generated batches, or `metadata.jsonl`.
 
@@ -54,6 +55,10 @@ Copy-Item -Recurse -Force .\skills\generate-art-assets .cursor\skills\generate-a
 
 Reload the Cursor window so Agent can discover `generate-art-assets`.
 
+## Model integration spec
+
+Other software that calls these image APIs directly should follow [skills/generate-art-assets/references/model-integration.md](skills/generate-art-assets/references/model-integration.md). It lists, per model, the request fields that are actually sent, the aspect-ratio enums, the size tiers, and the custom pixel limits. That includes Image 2.6 (`size` only, no `aspectRatio`), Seedream 5.0 Pro / Flash (max `2K`, its own pixel table), and the difference between Seedream 4.0 / 4.5 / Lite.
+
 ## First Run
 
 From the installed skill directory, open the configuration UI:
@@ -83,10 +88,26 @@ Run a confirmed batch:
 python scripts/art_assets.py run-manifest art-manifest.json --output-root .\GeneratedArt --confirmed
 ```
 
+`run-manifest` runs up to 3 manifest items concurrently by default. Use `--max-workers 1` to force sequential execution when a provider is rate-limiting or you want the old behavior.
+
 Generate a single image after project specs and prompt approval:
 
 ```powershell
-python scripts/art_assets.py generate-image --prompt "Stylized gold coin icon" --target .\GeneratedArt\coin.png --model gpt-image-2 --size 512x512
+python scripts/art_assets.py generate-image --prompt "Stylized gold coin icon" --target .\GeneratedArt\coin.png
+```
+
+That call uses the default model `gpt-image-2.5-flare` and 3:4 (`1536x2048`). Pass `--size` or `--model` when the project slot needs something else. Official sizes must be legal (16-pixel edges, about 0.65MP–8.3MP).
+
+Generate a 3D model with the default Hunyuan 3D backend:
+
+```powershell
+python scripts/art_assets.py generate-3d --prompt "Stylized low-poly surfboard prop" --target .\GeneratedArt\surfboard.glb --target-formats glb,fbx
+```
+
+Use Meshy for a specific 3D item when needed:
+
+```powershell
+python scripts/art_assets.py generate-3d --provider meshy --prompt "Stylized gold coin" --target .\GeneratedArt\coin.glb --target-formats glb
 ```
 
 ## Test

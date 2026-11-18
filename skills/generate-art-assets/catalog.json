@@ -1,0 +1,211 @@
+{
+  "version": 1,
+  "note": "Single source of truth for art-asset use-case categories, workflow steps, and the models a human may pick for each step. The AI picks the category/step and writes prompts, ratios, and other parameters; the human only chooses which model each step uses. Consumed by art_assets_lib/catalog.py (Python CLI) and by the config-only Electron app.",
+  "providers": {
+    "runninghub": { "label": "RunningHub", "config_key": "runninghub", "needs": ["runninghub.api_key"] },
+    "volcengine": { "label": "\u706b\u5c71\u5f15\u64ce Volcengine Ark", "config_key": "volcengine", "needs": ["volcengine.api_key"] },
+    "fal": { "label": "fal.ai", "config_key": "fal", "needs": ["fal.api_key"] },
+    "tripo": { "label": "Tripo3D", "config_key": "tripo", "needs": ["tripo.api_key"] },
+    "koukoutu": { "label": "\u62a0\u62a0\u56fe Koukoutu", "config_key": "cutout.koukoutu", "needs": ["cutout.koukoutu.api_key"] },
+    "picwish": { "label": "\u4f50\u7cd6 PicWish", "config_key": "cutout.picwish", "needs": ["cutout.picwish.api_key"] },
+    "meshy": { "label": "Meshy", "config_key": "meshy", "needs": ["meshy.api_key"] },
+    "hunyuan3d": { "label": "\u817e\u8baf\u6df7\u5143 3D", "config_key": "hunyuan3d", "needs": ["hunyuan3d.secret_id", "hunyuan3d.secret_key"] },
+    "apiyi": { "label": "APIYI (GPT Image / Gemini)", "config_key": "apiyi", "needs": ["apiyi.api_key"] }
+  },
+  "categories": [
+    {
+      "id": "frontend-2d",
+      "label": "\u524d\u7aef / \u666e\u901a 2D \u56fe\u7247",
+      "description": "Kiosk and web UI images, posters, sprites, icons, and GIFs. The AI chooses pixel size / aspect ratio from the real slot; the human picks the generation model.",
+      "projects": ["AR\u52a8\u6f2b\u8fde\u62cd", "yycsi.cloud\u4e3b\u7ad9\u9875\u9762", "\u4e91\u73af\u5883\u5907\u6848\u90e8\u7f72/web", "\u51fb\u9f13\u7eb3\u798f", "\u771f2D\u538b\u611f\u8d11\u9177", "\u6807\u51c6\u53d1\u5e03/*"],
+      "steps": [
+        {
+          "id": "image",
+          "label": "\u56fe\u7247\u751f\u6210",
+          "required": true,
+          "models": [
+            { "provider": "runninghub", "model": "rhart-image-g-2.5-official-token-flare-edit", "path": "rhart-image-g-2.5-official-token/flare/edit", "label": "RunningHub Image 2.5 Flare (edit)", "default": true },
+            { "provider": "runninghub", "model": "rhart-image-g-2.6-official-token-flare-edit", "path": "rhart-image-g-2.6-official-token/flare/edit", "label": "RunningHub Image 2.6 Flare (edit)" },
+            { "provider": "runninghub", "model": "rhart-image-g-2.5-official-token-sunburst-edit", "path": "rhart-image-g-2.5-official-token/sunburst/edit", "label": "RunningHub Image 2.5 Sunburst (edit)" },
+            { "provider": "runninghub", "model": "rhart-image-g-2.5-flare-image-to-image", "path": "rhart-image-g-2.5/flare/image-to-image", "label": "RunningHub Image 2.5 Flare (image-to-image, economy)" },
+            { "provider": "runninghub", "model": "dola-seedream-5.0-flash-image-to-image", "path": "dola-Seedream-5.0-flash/image-to-image", "label": "RunningHub Seedream 5.0 Flash (image-to-image)" },
+            { "provider": "volcengine", "model": "doubao-seedream-4-5-251128", "variant": "seedream-4.5", "label": "Volcengine Seedream 4.5" },
+            { "provider": "volcengine", "model": "doubao-seedream-4-0-250828", "variant": "seedream-4.0", "label": "Volcengine Seedream 4.0" },
+            { "provider": "volcengine", "model": "doubao-seedream-5-0-lite-260128", "variant": "seedream-5.0-lite", "label": "Volcengine Seedream 5.0 Lite" },
+            { "provider": "volcengine", "model": "doubao-seedream-5-0-pro-260628", "variant": "seedream-5.0-pro", "label": "Volcengine Seedream 5.0 Pro" },
+            { "provider": "volcengine", "model": "doubao-seedream-5-0-flash-260915", "variant": "seedream-5.0-flash", "label": "Volcengine Seedream 5.0 Flash" },
+            { "provider": "apiyi", "model": "gpt-image-2.5-flare", "label": "APIYI GPT Image 2.5 Flare (legacy)" }
+          ]
+        },
+        {
+          "id": "gif",
+          "label": "GIF \u751f\u6210",
+          "required": false,
+          "models": [
+            { "provider": "runninghub", "model": "rhart-image-g-2.6-official-token-flare-edit", "path": "rhart-image-g-2.6-official-token/flare/edit", "label": "RunningHub Image 2.6 Flare (GIF)", "gif": true, "default": true }
+          ]
+        },
+        {
+          "id": "cutout",
+          "label": "\u62a0\u56fe / \u53bb\u80cc\u666f",
+          "required": false,
+          "models": [
+            { "provider": "koukoutu", "model": "background-removal", "label": "Koukoutu \u901a\u7528\u53bb\u80cc\u666f", "default": true },
+            { "provider": "koukoutu", "model": "stamp-background-removal", "label": "Koukoutu \u5370\u7ae0\u53bb\u80cc\u666f" },
+            { "provider": "runninghub", "model": "runninghub-cutout", "app_id": "1873566699474571266", "label": "RunningHub AI-app \u62a0\u56fe" },
+            { "provider": "fal", "model": "fal-ai/birefnet/v2", "label": "fal.ai BiRefNet v2" },
+            { "provider": "fal", "model": "fal-ai/bria/background/remove", "label": "fal.ai Bria Background Remove" },
+            { "provider": "picwish", "model": "picwish-segmentation", "label": "PicWish \u62a0\u56fe\u5206\u5272" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "concept-art",
+      "label": "\u6982\u5ff5\u56fe\uff08\u573a\u666f / \u6a21\u578b\u6982\u5ff5\uff09",
+      "description": "Scene and 3D-model concept art that feeds the 3D pipelines, following the image-blaster fal.ai flow. The AI writes the prompt and ratio; the human picks the fal model.",
+      "projects": ["3D/image-blaster/source", "\u4f53\u611f\u8ff7\u5bab/art", "7\u4e2a3D\u5c0f\u4eba/art/references", "AI\u98ce\u683c\u6a21\u677f\u5927\u5168"],
+      "steps": [
+        {
+          "id": "image",
+          "label": "\u6982\u5ff5\u56fe\u751f\u6210",
+          "required": true,
+          "models": [
+            { "provider": "fal", "model": "fal-ai/nano-banana-2/edit", "label": "fal.ai Nano Banana 2 (edit)", "default": true },
+            { "provider": "fal", "model": "openai/gpt-image-2/edit", "label": "fal.ai OpenAI GPT Image 2 (edit)" },
+            { "provider": "fal", "model": "wildcard", "wildcard": true, "label": "fal.ai \u81ea\u9009\u6a21\u578b\uff08\u9700\u786e\u8ba4 endpoint\uff09" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "scene-3d",
+      "label": "3D \u6e38\u620f\u573a\u666f\u8d44\u6e90",
+      "description": "In-game 3D scene assets. Pipeline: concept image (fal.ai) then image-to-3D. The AI drives prompts and framing; the human picks each step's model.",
+      "projects": ["3D/image-blaster/worlds", "\u538b\u611f\u8d11\u9177/\u573a\u5730", "2D\u538b\u611f\u8d11\u9177/\u573a\u5730", "3dgs"],
+      "steps": [
+        {
+          "id": "concept",
+          "label": "\u573a\u666f\u6982\u5ff5\u56fe",
+          "required": true,
+          "models": [
+            { "provider": "fal", "model": "fal-ai/nano-banana-2/edit", "label": "fal.ai Nano Banana 2 (edit)", "default": true },
+            { "provider": "fal", "model": "openai/gpt-image-2/edit", "label": "fal.ai OpenAI GPT Image 2 (edit)" }
+          ]
+        },
+        {
+          "id": "image_to_3d",
+          "label": "\u56fe\u751f 3D",
+          "required": true,
+          "models": [
+            { "provider": "fal", "model": "fal-ai/hunyuan3d-v3/image-to-3d", "kind": "image_to_3d", "label": "fal.ai Hunyuan3D v3 (image-to-3D)", "default": true },
+            { "provider": "fal", "model": "fal-ai/meshy/v6/image-to-3d", "kind": "image_to_3d", "label": "fal.ai Meshy v6 (image-to-3D)" },
+            { "provider": "tripo", "model": "v3.1-20260211", "kind": "image_to_3d", "label": "Tripo3D v3.1 (image-to-3D)" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "model-3d",
+      "label": "3D \u6a21\u578b\u8d44\u6e90",
+      "description": "In-game 3D model/prop/character assets. The AI drives prompts and 3D parameters; the human picks each step's model. image_to_3d and text_to_3d are alternatives.",
+      "projects": ["\u8df3\u8dc3\u53e0\u6708\u997c", "7\u4e2a3D\u5c0f\u4eba", "wanxin-photobooth/AR"],
+      "steps": [
+        {
+          "id": "concept",
+          "label": "\u6a21\u578b\u6982\u5ff5\u56fe",
+          "required": false,
+          "models": [
+            { "provider": "fal", "model": "fal-ai/nano-banana-2/edit", "label": "fal.ai Nano Banana 2 (edit)", "default": true },
+            { "provider": "fal", "model": "openai/gpt-image-2/edit", "label": "fal.ai OpenAI GPT Image 2 (edit)" },
+            { "provider": "runninghub", "model": "rhart-image-g-2.5-official-token-flare-edit", "path": "rhart-image-g-2.5-official-token/flare/edit", "label": "RunningHub Image 2.5 Flare (edit)" },
+            { "provider": "volcengine", "model": "doubao-seedream-4-5-251128", "variant": "seedream-4.5", "label": "Volcengine Seedream 4.5" }
+          ]
+        },
+        {
+          "id": "image_to_3d",
+          "label": "\u56fe\u751f 3D",
+          "required": false,
+          "models": [
+            { "provider": "fal", "model": "fal-ai/hunyuan3d-v3/image-to-3d", "kind": "image_to_3d", "label": "fal.ai Hunyuan3D v3 (image-to-3D)", "default": true },
+            { "provider": "fal", "model": "fal-ai/meshy/v6/image-to-3d", "kind": "image_to_3d", "label": "fal.ai Meshy v6 (image-to-3D)" },
+            { "provider": "tripo", "model": "v3.1-20260211", "kind": "image_to_3d", "label": "Tripo3D v3.1 (image-to-3D)" }
+          ]
+        },
+        {
+          "id": "text_to_3d",
+          "label": "\u6587\u751f 3D",
+          "required": false,
+          "models": [
+            { "provider": "tripo", "model": "v3.1-20260211", "kind": "text_to_3d", "label": "Tripo3D v3.1 (text-to-3D)", "default": true },
+            { "provider": "fal", "model": "fal-ai/meshy/v6/text-to-3d", "kind": "text_to_3d", "label": "fal.ai Meshy v6 (text-to-3D)" },
+            { "provider": "fal", "model": "fal-ai/hunyuan-3d/v3.1/pro/text-to-3d", "kind": "text_to_3d", "label": "fal.ai Hunyuan3D v3.1 Pro (text-to-3D)" },
+            { "provider": "meshy", "model": "latest", "kind": "text_to_3d", "label": "Meshy (text-to-3D)" },
+            { "provider": "hunyuan3d", "model": "3.1", "kind": "text_to_3d", "label": "\u817e\u8baf\u6df7\u5143 3D 3.1 (text-to-3D)" }
+          ]
+        },
+        {
+          "id": "rig",
+          "label": "\u9aa8\u9abc\u7ed1\u5b9a\uff08\u4eba\u5f62 / \u53cc\u8db3\uff09",
+          "required": false,
+          "models": [
+            { "provider": "tripo", "model": "v1.0-20240301", "kind": "rig", "label": "Tripo3D Rig v1.0 (\u4eba\u5f62 biped)" },
+            { "provider": "meshy", "model": "auto-rigging", "label": "Meshy Auto-Rigging", "default": true },
+            { "provider": "fal", "model": "fal-ai/meshy/rigging", "kind": "rig", "label": "fal.ai Meshy Rigging" },
+            { "provider": "hunyuan3d", "model": "auto-rigging", "label": "\u6df7\u5143 Auto-Rigging" }
+          ]
+        },
+        {
+          "id": "rig_creature",
+          "label": "\u9aa8\u9abc\u7ed1\u5b9a\uff08\u52a8\u7269 / \u56db\u8db3\u751f\u7269\uff09",
+          "required": false,
+          "models": [
+            { "provider": "tripo", "model": "v2.5-20260210", "kind": "rig", "rig_type": "quadruped", "label": "Tripo3D Rig v2.5 (\u56db\u8db3/\u751f\u7269)", "default": true },
+            { "provider": "hunyuan3d", "model": "auto-rigging", "label": "\u6df7\u5143 Auto-Rigging" }
+          ]
+        },
+        {
+          "id": "animate",
+          "label": "\u52a8\u753b",
+          "required": false,
+          "models": [
+            { "provider": "tripo", "model": "animations/retarget", "kind": "animate", "label": "Tripo3D Animation Retarget" },
+            { "provider": "meshy", "model": "preset-animation", "label": "Meshy Preset Animation", "default": true },
+            { "provider": "fal", "model": "meshy/rigging/multi-animation", "kind": "animate", "label": "fal.ai Meshy Multi Animation" },
+            { "provider": "fal", "model": "fal-ai/hunyuan-motion", "kind": "animate", "label": "fal.ai Hunyuan Motion" },
+            { "provider": "hunyuan3d", "model": "HY-Motion-1.0", "label": "\u6df7\u5143 HY-Motion-1.0" }
+          ]
+        },
+        {
+          "id": "convert",
+          "label": "\u683c\u5f0f\u8f6c\u6362",
+          "required": false,
+          "models": [
+            { "provider": "tripo", "model": "models/convert", "kind": "convert", "label": "Tripo3D Convert (GLTF/FBX/USDZ/OBJ/STL)" },
+            { "provider": "meshy", "model": "convert", "label": "Meshy Convert", "default": true },
+            { "provider": "fal", "model": "tripo3d/tripo/remesh", "kind": "convert", "label": "fal.ai Tripo Remesh" },
+            { "provider": "hunyuan3d", "model": "convert", "label": "\u6df7\u5143 Convert" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "skybox",
+      "label": "\u5929\u7a7a\u76d2",
+      "description": "Game skybox as a seamless equirectangular panorama on fal.ai. Nano Banana 2 has no 2:1 preset; the nearest wide ratio is 21:9. The AI writes the panorama prompt.",
+      "projects": ["3D/image-blaster/worlds", "\u538b\u611f\u8dd1\u9177", "\u4f53\u611f\u8ff7\u5bab", "\u9713\u8679\u9a91\u884c"],
+      "steps": [
+        {
+          "id": "image",
+          "label": "\u5929\u7a7a\u76d2\u751f\u6210",
+          "required": true,
+          "models": [
+            { "provider": "fal", "model": "fal-ai/nano-banana-2", "label": "fal.ai Nano Banana 2", "skybox": true, "default": true },
+            { "provider": "fal", "model": "openai/gpt-image-2", "label": "fal.ai GPT Image 2", "skybox": true },
+            { "provider": "fal", "model": "fal-ai/nano-banana-2/edit", "label": "fal.ai Nano Banana 2 (edit)", "skybox": true }
+          ]
+        }
+      ]
+    }
+  ]
+}

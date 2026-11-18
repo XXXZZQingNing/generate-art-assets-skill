@@ -2,13 +2,15 @@ import argparse
 import json
 from pathlib import Path
 
-from .apiyi import generate_image
+from . import catalog
 from .config import default_config_path, load_config, redact_secrets
-from .koukoutu import remove_background
+from .cutout import remove_background
+from .images import generate_image
 from .manifest import load_manifest
-from .meshy import animate, convert, generate_3d, rig
 from .preview import format_preview_text, preview_manifest
-from .runner import run_manifest
+from .runner import DEFAULT_MAX_WORKERS, run_manifest
+from .runninghub import generate_gif
+from .three_d import animate, convert, generate_3d, rig
 from .ui import start_config_ui_server
 
 
@@ -26,7 +28,9 @@ def build_parser():
     parser.add_argument("--config", default=str(default_config_path()))
     sub = parser.add_subparsers(required=True)
     _add_config_ui(sub)
+    _add_catalog(sub)
     _add_image(sub)
+    _add_gif(sub)
     _add_cutout(sub)
     _add_3d(sub)
     _add_simple_meshy(sub, "rig", rig)
@@ -44,15 +48,62 @@ def _add_config_ui(sub):
     cmd.set_defaults(func=lambda a, _c: _serve_config(a))
 
 
+def _add_catalog(sub):
+    cmd = sub.add_parser("list-catalog")
+    cmd.add_argument("--category")
+    cmd.add_argument("--step")
+    cmd.set_defaults(func=_list_catalog)
+
+
 def _add_image(sub):
     cmd = sub.add_parser("generate-image")
     cmd.add_argument("--prompt", required=True)
     cmd.add_argument("--target", required=True)
+    cmd.add_argument("--provider")
+    cmd.add_argument("--use-case")
+    cmd.add_argument("--step")
+    cmd.add_argument("--model")
+    cmd.add_argument("--size")
+    cmd.add_argument("--aspect-ratio")
+    cmd.add_argument("--quality")
+    cmd.add_argument("--output-format")
+    cmd.add_argument("--image-url")
+    cmd.add_argument("--image-file")
+    cmd.set_defaults(
+        func=lambda a, c: generate_image(
+            a.prompt,
+            a.target,
+            c,
+            provider=a.provider,
+            use_case=a.use_case,
+            step=a.step,
+            model=a.model,
+            size=a.size,
+            aspect_ratio=a.aspect_ratio,
+            quality=a.quality,
+            output_format=a.output_format,
+            image_url=a.image_url,
+            image_file=a.image_file,
+        )
+    )
+
+
+def _add_gif(sub):
+    cmd = sub.add_parser("generate-gif")
+    cmd.add_argument("--prompt", required=True)
+    cmd.add_argument("--target", required=True)
+    cmd.add_argument("--use-case", default="frontend-2d")
+    cmd.add_argument("--step", default="gif")
     cmd.add_argument("--model")
     cmd.add_argument("--size")
     cmd.add_argument("--quality")
-    cmd.add_argument("--output-format")
-    cmd.set_defaults(func=lambda a, c: generate_image(a.prompt, a.target, c, model=a.model, size=a.size, quality=a.quality, output_format=a.output_format))
+    cmd.add_argument("--background")
+    cmd.add_argument("--frame-count", type=int)
+    cmd.add_argument("--frame-duration-ms", type=int)
+    cmd.add_argument("--complexity")
+    cmd.add_argument("--image-url")
+    cmd.add_argument("--image-file")
+    cmd.set_defaults(func=_run_gif)
 
 
 def _add_cutout(sub):
@@ -60,27 +111,44 @@ def _add_cutout(sub):
     cmd.add_argument("--image-url")
     cmd.add_argument("--image-file")
     cmd.add_argument("--target", required=True)
-    cmd.set_defaults(func=lambda a, c: remove_background(a.target, c, image_url=a.image_url, image_file=a.image_file))
+    cmd.add_argument("--cutout-provider")
+    cmd.add_argument("--model")
+    cmd.add_argument("--use-case")
+    cmd.add_argument("--step")
+    cmd.set_defaults(func=_run_cutout)
 
 
 def _add_3d(sub):
     cmd = sub.add_parser("generate-3d")
-    cmd.add_argument("--prompt", required=True)
+    cmd.add_argument("--prompt")
     cmd.add_argument("--target", required=True)
+    cmd.add_argument("--provider")
+    cmd.add_argument("--use-case")
+    cmd.add_argument("--step")
+    cmd.add_argument("--model")
     cmd.add_argument("--ai-model")
     cmd.add_argument("--target-formats")
     cmd.add_argument("--image-url")
+    cmd.add_argument("--image-file")
     cmd.add_argument("--no-refine", action="store_true")
-    cmd.set_defaults(func=lambda a, c: generate_3d(a.prompt, a.target, c, image_url=a.image_url, refine=not a.no_refine, ai_model=a.ai_model, target_formats=_formats(a.target_formats)))
+    cmd.set_defaults(func=_run_3d)
 
 
 def _add_simple_meshy(sub, name, function):
     cmd = sub.add_parser(name)
     cmd.add_argument("--target", required=True)
+    cmd.add_argument("--provider")
+    cmd.add_argument("--prompt")
     cmd.add_argument("--model-url")
     cmd.add_argument("--input-task-id")
     cmd.add_argument("--rig-task-id")
     cmd.add_argument("--action-id", type=int, default=1)
+    cmd.add_argument("--file-type")
+    cmd.add_argument("--motion-type", type=int)
+    cmd.add_argument("--duration", type=int)
+    cmd.add_argument("--fps", type=int)
+    cmd.add_argument("--enable-rewrite", action="store_true")
+    cmd.add_argument("--enable-duration-est", action="store_true")
     cmd.add_argument("--target-formats")
     cmd.set_defaults(func=lambda a, c: function(a.target, c, **_mesh_args(a)))
 
@@ -97,6 +165,7 @@ def _add_manifest(sub):
     run = sub.add_parser("run-manifest")
     run.add_argument("manifest")
     run.add_argument("--output-root")
+    run.add_argument("--max-workers", type=int, default=DEFAULT_MAX_WORKERS)
     run.add_argument(
         "--confirmed",
         action="store_true",
@@ -105,9 +174,119 @@ def _add_manifest(sub):
     run.set_defaults(func=_run_manifest_confirmed)
 
 
+def _list_catalog(args, config):
+    data = catalog.load_catalog()
+    cats = catalog.categories(data)
+    if args.category:
+        cats = [c for c in cats if c["id"] == args.category]
+    out = []
+    for cat in cats:
+        steps = []
+        for s in cat.get("steps", []):
+            if args.step and s["id"] != args.step:
+                continue
+            active = catalog.resolve(config, cat["id"], s["id"], data)
+            steps.append(
+                {
+                    "id": s["id"],
+                    "label": s.get("label"),
+                    "required": s.get("required", False),
+                    "active": {"provider": active["provider"], "model": active["model"]},
+                    "models": s.get("models", []),
+                }
+            )
+        out.append(
+            {
+                "id": cat["id"],
+                "label": cat.get("label"),
+                "description": cat.get("description"),
+                "projects": cat.get("projects", []),
+                "steps": steps,
+            }
+        )
+    return {"version": data.get("version", 1), "categories": out}
+
+
+def _run_gif(args, config):
+    entry = catalog.resolve(config, args.use_case or "frontend-2d", args.step or "gif")
+    return generate_gif(
+        args.prompt,
+        args.target,
+        config,
+        model=args.model or entry.get("model"),
+        path=entry.get("path"),
+        size=args.size,
+        quality=args.quality,
+        background=args.background,
+        frame_count=args.frame_count,
+        frame_duration_ms=args.frame_duration_ms,
+        complexity=args.complexity,
+        image_url=args.image_url,
+        image_file=args.image_file,
+    )
+
+
+def _run_cutout(args, config):
+    provider = args.cutout_provider
+    model = args.model
+    if args.use_case and not provider:
+        entry = catalog.resolve(config, args.use_case, args.step or "cutout")
+        provider = entry.get("provider")
+        model = model or entry.get("model")
+    return remove_background(
+        args.target,
+        config,
+        image_url=args.image_url,
+        image_file=args.image_file,
+        provider=provider,
+        model=model,
+    )
+
+
+def _run_3d(args, config):
+    provider = args.provider
+    model = args.model
+    kind = None
+    if args.use_case and not provider:
+        has_image = bool(args.image_url or args.image_file)
+        default_step = "image_to_3d" if has_image else ("text_to_3d" if args.use_case == "model-3d" else "image_to_3d")
+        entry = catalog.resolve(config, args.use_case, args.step or default_step)
+        provider = entry.get("provider")
+        model = model or entry.get("model")
+        kind = entry.get("kind")
+    return generate_3d(
+        args.prompt,
+        args.target,
+        config,
+        provider=provider,
+        model=model,
+        kind=kind,
+        image_url=args.image_url,
+        image_file=args.image_file,
+        refine=not args.no_refine,
+        ai_model=args.ai_model,
+        target_formats=_formats(args.target_formats),
+    )
+
+
 def _mesh_args(args):
-    keys = {"model_url", "input_task_id", "rig_task_id", "action_id"}
+    keys = {
+        "provider",
+        "prompt",
+        "model_url",
+        "input_task_id",
+        "rig_task_id",
+        "action_id",
+        "file_type",
+        "motion_type",
+        "duration",
+        "fps",
+    }
     data = {key: value for key, value in vars(args).items() if key in keys and value}
+    if args.enable_rewrite:
+        data["enable_rewrite"] = True
+    if args.enable_duration_est:
+        data["enable_duration_est"] = True
     if args.target_formats:
         data["target_formats"] = _formats(args.target_formats)
     return data
@@ -132,7 +311,7 @@ def _run_manifest_confirmed(args, config):
             "Run preview-manifest, show prompts to the user, get explicit approval, "
             "then rerun with --confirmed."
         )
-    return run_manifest(args.manifest, config, args.output_root)
+    return run_manifest(args.manifest, config, args.output_root, max_workers=args.max_workers)
 
 
 def _serve_config(args):

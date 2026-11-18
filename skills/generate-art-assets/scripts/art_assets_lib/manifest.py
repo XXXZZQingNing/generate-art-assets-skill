@@ -1,9 +1,12 @@
 import json
 from pathlib import Path
 
+from . import catalog
+
 
 SUPPORTED_TYPES = {
     "image",
+    "gif",
     "cutout",
     "texture",
     "ui-sprite",
@@ -13,7 +16,7 @@ SUPPORTED_TYPES = {
     "convert",
 }
 
-PROMPT_TYPES = {"image", "texture", "ui-sprite", "model-3d"}
+PROMPT_TYPES = {"image", "gif", "texture", "ui-sprite"}
 
 
 class ManifestError(ValueError):
@@ -40,6 +43,15 @@ def _validate_item(item, index):
         raise ManifestError(f"item {item['id']} has unsupported type: {item['type']}")
     if item["type"] in PROMPT_TYPES and not item.get("prompt"):
         raise ManifestError(f"item {item['id']} missing required field: prompt")
+    if item["type"] == "model-3d":
+        opts = item.get("provider_options") or {}
+        if not item.get("prompt") and not opts.get("image_url") and not opts.get("image_file"):
+            raise ManifestError(f"item {item['id']} missing required field: prompt or provider_options.image_url")
+    if item.get("use_case"):
+        if catalog.category(item["use_case"]) is None:
+            raise ManifestError(f"item {item['id']} has unknown use_case: {item['use_case']}")
+        if item.get("step") and catalog.step(item["use_case"], item["step"]) is None:
+            raise ManifestError(f"item {item['id']} has unknown step '{item['step']}' for use_case {item['use_case']}")
     normalized = dict(item)
     normalized.setdefault("provider_options", {})
     normalized.setdefault("postprocess", [])

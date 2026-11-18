@@ -22,3 +22,11 @@ metadata.jsonl
 Thumbs.db
 .idea/
 .vscode/
+
+# Local secrets, vendor dumps, and build output
+api.txt
+outputs/
+work/
+desktop/out/
+node_modules/
+*.tsbuildinfo

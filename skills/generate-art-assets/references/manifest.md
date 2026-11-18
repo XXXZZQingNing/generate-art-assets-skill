@@ -3,75 +3,66 @@
 Use a manifest when generating more than one asset. Every `size`, `format`, and `target_path` must come from **inspected project specs** — see [project-inspection.md](project-inspection.md). Paths are relative to `--output-root`.
 
 **Gates before API calls:**
-1. Inspect project → show spec table → user confirms dimensions/paths
-2. `preview-manifest --format text` → user confirms prompts
+1. Inspect project -> show spec table -> user confirms dimensions/paths
+2. `preview-manifest --format text` -> user confirms prompts
 3. `run-manifest --confirmed`
 
-## Shape
+## Shape (with `use_case` and `step`)
 
 ```json
 {
   "items": [
     {
-      "id": "menu-bg",
+      "id": "kiosk-bg",
       "type": "image",
-      "prompt": "Sunset ocean surf game menu background, 16:9, no text",
-      "target_path": "Assets/_Surf/UI/Sprites/UI_Menu_BG.png",
-      "size": "1920x1080",
+      "use_case": "frontend-2d",
+      "step": "image",
+      "prompt": "Festive red and gold drum game background, vertical 9:16, no text",
+      "target_path": "public/assets/bg-standby.png",
+      "size": "1152x2048",
       "format": "png"
     },
     {
-      "id": "ui-logo",
-      "type": "ui-sprite",
-      "prompt": "SUNSET SURF logo, tropical wave typography, transparent background",
-      "target_path": "Assets/_Surf/UI/Sprites/UI_Logo_SunsetSurf.png",
-      "size": "1024x512",
-      "format": "png",
-      "postprocess": ["remove-background"]
+      "id": "loading-spinner",
+      "type": "gif",
+      "use_case": "frontend-2d",
+      "step": "gif",
+      "prompt": "Cute jade rabbit bouncing loop icon, clean background",
+      "target_path": "public/assets/rabbit-loop.gif",
+      "size": "512x512",
+      "provider_options": { "frame_count": 9, "frame_duration_ms": 160 }
     },
     {
-      "id": "btn-normal",
-      "type": "ui-sprite",
-      "prompt": "Rounded orange game button, 9-slice friendly borders",
-      "target_path": "Assets/_Surf/UI/Sprites/UI_Btn_Normal.png",
-      "size": "520x90",
-      "format": "png",
-      "postprocess": ["remove-background"],
-      "provider_options": { "model": "gpt-image-2" }
+      "id": "lantern-concept",
+      "type": "image",
+      "use_case": "scene-3d",
+      "step": "concept",
+      "prompt": "Single traditional paper lantern prop, centered on plain white background, 1:1",
+      "target_path": "worlds/lantern/source/lantern-ref.png"
+    },
+    {
+      "id": "lantern-mesh",
+      "type": "model-3d",
+      "use_case": "scene-3d",
+      "step": "image_to_3d",
+      "target_path": "worlds/lantern/output/lantern.glb",
+      "provider_options": { "image_file": "worlds/lantern/source/lantern-ref.png" }
     }
   ]
 }
 ```
-
-First item uses default Nano Banana. Third item uses `gpt-image-2` for exact pixel dimensions. See [image-routing.md](image-routing.md).
 
 ## Item Fields
 
 | Field | Required | Notes |
 | --- | --- | --- |
 | `id` | yes | Stable short identifier for metadata and review |
-| `type` | yes | `image`, `cutout`, `texture`, `ui-sprite`, `model-3d`, `rig`, `animation`, `convert` |
+| `type` | yes | `image`, `gif`, `cutout`, `texture`, `ui-sprite`, `model-3d`, `rig`, `animation`, `convert` |
 | `target_path` | yes | Output path relative to output root |
-| `prompt` | for generated image/model types | Concise art direction and production constraints |
-| `size` | recommended for images | Drives Nano ratio/resolution or gpt-image-2 pixels |
-| `format` | no | `png`, `jpeg`, `webp` |
+| `use_case` | recommended | `frontend-2d`, `concept-art`, `scene-3d`, or `model-3d` (resolves user's chosen model from `config["use_cases"]`) |
+| `step` | no | Workflow step inside `use_case` (e.g. `image`, `gif`, `cutout`, `concept`, `image_to_3d`, `text_to_3d`, `rig`, `animate`, `convert`) |
+| `prompt` | for generated image/gif/model types | Concise art direction and production constraints; `model-3d` may use `provider_options.image_url` or `provider_options.image_file` instead |
+| `size` | recommended for images/gifs | Legal pixels or ratio token (`3:4`, `16:9`, `512x512` for GIF, etc.) |
+| `format` | no | `png`, `jpeg`, `webp`, `gif` |
 | `postprocess` | no | e.g. `remove-background` |
-| `provider_options` | no | `model`, `image_size`, `aspect_ratio`, `fallback_model`, `ai_model`, `target_formats`, … |
-
-## Common Overrides
-
-| Asset need | Manifest fields |
-| --- | --- |
-| Image model | `provider_options.model` — default Nano; `gpt-image-2` for exact pixels |
-| Nano resolution | `provider_options.image_size` (`1K` / `2K` / `4K`) |
-| Nano aspect ratio | `provider_options.aspect_ratio` |
-| Irregular ratio fallback | automatic; override with `provider_options.fallback_model` |
-| Meshy model / formats | `provider_options.ai_model`, `provider_options.target_formats` |
-| Batch output dir | CLI `run-manifest --output-root <dir>` |
-
-## Guidance
-
-- Complete [project-inspection.md](project-inspection.md) before writing items; cite the spec source per slot when presenting to the user.
-- Prefer small batches for expensive providers; hero assets first.
-- Keep `metadata.jsonl` with outputs (provider, model, task IDs, paths, prompt hash).
-- Do not store API keys in the manifest.
+| `provider_options` | no | Per-item overrides (`provider`, `model`, `image_url`, `image_file`, `frame_count`, `frame_duration_ms`, `aspect_ratio`, `target_formats`, etc.) |

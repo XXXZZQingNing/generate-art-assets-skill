@@ -3,13 +3,63 @@ import json
 import os
 from pathlib import Path
 
+from . import catalog
+from .apiyi_models import DEFAULT_ASPECT_RATIO, DEFAULT_IMAGE_MODEL
+
 
 def default_config():
     return {
         "apiyi": {
             "api_key": "",
             "base_url": "https://api.apiyi.com",
-            "image_model": "gemini-3-pro-image-preview",
+            "image_model": DEFAULT_IMAGE_MODEL,
+            "aspect_ratio": DEFAULT_ASPECT_RATIO,
+        },
+        "runninghub": {
+            "api_key": "",
+            "base_url": "https://www.runninghub.ai",
+            "timeout_sec": 90,
+            "params": {
+                "image_transport": "base64",
+                "resolution": "2k",
+                "quality": "high",
+                "background": "auto",
+                "output_format": "png",
+                "frame_count": 9,
+                "frame_duration_ms": 200,
+            },
+        },
+        "volcengine": {
+            "api_key": "",
+            "base_url": "https://ark.cn-beijing.volces.com",
+            "params": {
+                "size": "2K",
+                "output_format": "png",
+                "watermark": False,
+                "web_search": False,
+            },
+        },
+        "fal": {
+            "api_key": "",
+            "queue_base_url": "https://queue.fal.run",
+        },
+        "tripo": {
+            "api_key": "",
+            "base_url": "https://openapi.tripo3d.ai/v3",
+            "model": "v3.1-20260211",
+            "texture": True,
+            "pbr": True,
+            "texture_quality": "detailed",
+        },
+        "cutout": {
+            "provider": "koukoutu",
+            "koukoutu": {
+                "api_key": "",
+                "background_model": "background-removal",
+            },
+            "picwish": {
+                "api_key": "",
+            },
         },
         "koukoutu": {
             "api_key": "",
@@ -21,9 +71,25 @@ def default_config():
             "ai_model": "latest",
             "target_formats": ["fbx", "glb"],
         },
+        "three_d": {
+            "provider": "hunyuan3d",
+        },
+        "hunyuan3d": {
+            "secret_id": "",
+            "secret_key": "",
+            "region": "ap-guangzhou",
+            "endpoint": "ai3d.tencentcloudapi.com",
+            "generation_mode": "pro",
+            "model": "3.1",
+            "target_formats": ["glb", "fbx"],
+            "enable_pbr": True,
+            "face_count": 100000,
+            "generate_type": "Normal",
+        },
         "output": {
             "default_dir": str(Path.home() / ".generate-art-assets" / "outputs"),
         },
+        "use_cases": catalog.default_use_cases(),
     }
 
 
@@ -64,7 +130,8 @@ def redact_secrets(value):
     if isinstance(value, dict):
         redacted = {}
         for key, child in value.items():
-            if isinstance(child, str) and ("key" in key.lower() or "token" in key.lower()):
+            lowered = key.lower()
+            if isinstance(child, str) and ("key" in lowered or "token" in lowered or "secret" in lowered):
                 redacted[key] = "***" if child else ""
             else:
                 redacted[key] = redact_secrets(child)
@@ -72,4 +139,3 @@ def redact_secrets(value):
     if isinstance(value, list):
         return [redact_secrets(item) for item in value]
     return value
-

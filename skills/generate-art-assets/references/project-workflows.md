@@ -2,32 +2,23 @@
 
 **First:** read real slot specs from the project — [project-inspection.md](project-inspection.md). Do not generate from folder names or generic sizes alone.
 
-## Unity
+## Mapping Projects to the 4 Use-Case Categories
+
+| Use-Case (`use_case`) | Projects in Workspace | Output Conventions |
+| --- | --- | --- |
+| `frontend-2d` | `D:\A\AR动漫连拍`, `D:\A\yycsi.cloud主站页面`, `D:\26-9-7\云环境备案部署\web`, `D:\26-9-7\击鼓纳福`, `D:\26-9-7\真2D压感跑酷`, `D:\A通用\标准发布\*` | Use `step: "image"` (RunningHub Image 2.5 or 2.6, or Volcengine Seedream) for PNG/WebP/JPG UI, posters, and backgrounds; `step: "gif"` (RunningHub 2.6) for animated GIFs; `step: "cutout"` when transparent sprites/stickers are needed. |
+| `concept-art` | `D:\26-9-7\3D\image-blaster\worlds\*\source`, `D:\26-9-7\体感迷宫\art`, `D:\26-9-7\压感跑酷\art\references`, `D:\26-9-7\AI风格模板大全` | Use `step: "image"` (fal.ai `fal-ai/nano-banana-2/edit` or `openai/gpt-image-2/edit`) for concept plates and centered 1:1 object reference images. |
+| `scene-3d` | `D:\26-9-7\3D\image-blaster\worlds`, `D:\26-9-7\压感跑酷`, `D:\26-9-7\2D压感跑酷`, `D:\26-9-7\3dgs` | Two-step pipeline: `step: "concept"` (fal.ai image) -> `step: "image_to_3d"` (fal.ai Hunyuan3D v3 / Meshy v6 or Tripo3D `v3.1-20260211`) outputting `.glb`. |
+| `model-3d` | `D:\26-9-7\跳跃叠月饼`, `D:\26-9-7\压感跑酷\7个3D小人`, `D:\A\wanxin-photobooth\resources\AR Templates` | Either `step: "concept"` + `step: "image_to_3d"`, or direct `step: "text_to_3d"` (Tripo3D, fal.ai Meshy v6 / Hunyuan3D v3.1, Meshy, Hunyuan3D), followed by optional `rig`, `animate`, `convert`. fal.ai choices for those steps are `fal-ai/meshy/rigging`, `meshy/rigging/multi-animation` or `fal-ai/hunyuan-motion`, and `tripo3d/tripo/remesh`. |
+| `skybox` | `D:\26-9-7\3D\image-blaster\worlds`, race and maze kiosks that need a sky | `step: "image"` on fal.ai (`fal-ai/nano-banana-2`, `openai/gpt-image-2`, or `fal-ai/nano-banana-2/edit`). Prompt a seamless 360 panorama. Default wide ratio is `21:9`. |
+
+## Frontend / Electron + React / Three.js
+
+- Prefer `GLB` for runtime 3D models in Three.js / React Three Fiber / 8th Wall WebAR.
+- Keep 2D outputs web-friendly: PNG for transparency, WebP/JPEG for opaque backgrounds, GIF via RunningHub 2.6 when animated stickers/icons are needed.
+- Store `metadata.jsonl` alongside generated batches for provenance.
+
+## Unity (when applicable, e.g. `美术资源清单.md`)
 
 - Prefer `FBX` for Unity import and `GLB` for web reuse.
 - Keep prefab root objects, colliders, and scripts intact; replace visual meshes/materials only.
-- Common folders:
-  - `Assets/_Surf/Models/`
-  - `Assets/_Surf/Textures/`
-  - `Assets/_Surf/UI/Sprites/`
-  - `Assets/_Surf/VFX/`
-- UI sprites should usually be PNG. Enable Sprite import settings inside Unity after generation.
-- For PBR assets, request base color, normal, roughness/smoothness, AO, and emission only when the target material actually uses them.
-
-## Frontend / Three.js / WebXR
-
-- Prefer `GLB` for runtime models.
-- Keep image outputs web-friendly: PNG for transparency, WebP/JPEG for opaque backgrounds.
-- Avoid generating UI text into small icons unless the project explicitly needs baked text.
-- Store source prompts and metadata with output assets for later iteration.
-
-## Sunset Surf Example
-
-For the included `美术资源清单.md`, use it as a **draft**: map sections to manifest types, then **verify each size and path** against the Unity project before generating.
-
-- `3D 模型清单` -> `model-3d` items, Meshy text-to-3D, output `fbx` and/or `glb`
-- `材质与贴图清单` -> `texture` items; default Nano Banana (irregular sizes auto-fallback to `gpt-image-2`)
-- `UI 美术资源` -> `ui-sprite` items; exact-pixel slots use `provider_options.model: "gpt-image-2"`, then `remove-background` when needed
-- `VFX / 粒子贴图` -> `image` or `texture`, alpha-friendly art + cutout if needed
-
-Audio is outside v1 for this skill.
