@@ -1,6 +1,6 @@
 # Electron Desktop Config App
 
-The Electron desktop app in `D:\A通用\generate-art-assets\desktop` is a **config-only** visual interface for humans to:
+The Electron desktop app in `desktop/` is a **config-only** visual interface for humans to:
 
 1. Select **which AI model** each workflow step of each use-case category (`frontend-2d`, `concept-art`, `scene-3d`, `model-3d`, `skybox`, `video`) uses.
 2. Enter and manage API keys for RunningHub, Volcengine Ark, fal.ai, Tripo3D, Koukoutu, PicWish, Meshy, Tencent Hunyuan 3D, and APIYI.
@@ -10,9 +10,12 @@ It reads and writes the exact same `%USERPROFILE%/.generate-art-assets/config.js
 
 ## Commands
 
-From `D:\A通用\generate-art-assets\desktop`:
+From `desktop/`:
 
 ```bash
+# Install dependencies (first time)
+npm install
+
 # Sync catalog.json from skills/generate-art-assets/catalog.json and launch in dev mode
 npm run dev
 
@@ -22,6 +25,9 @@ npm run build
 
 # Launch built Electron app
 npm run preview
+
+# Package standalone portable Windows .exe into desktop/dist/
+npm run dist:win
 ```
 
 ## Architecture

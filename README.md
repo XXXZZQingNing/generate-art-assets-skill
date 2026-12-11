@@ -10,15 +10,12 @@ skills/generate-art-assets
 
 ## Requirements
 
-- Codex with custom skill support.
-- Python 3.10 or newer.
-- API keys only for the providers you plan to use:
-  - APIYI for image generation. The default model is `gpt-image-2.5-flare` at 3:4 (`1536x2048`) when a call does not set `size`.
-  - Koukoutu for background removal.
-  - Tencent Hunyuan 3D for the default 3D generation, rigging, text-to-motion, and conversion path.
-  - Meshy as an optional fallback 3D provider.
+- Codex or Cursor with custom skill support.
+- Python 3.10 or newer (standard library only, no third-party Python packages required).
+- Optional: Node.js 20+ only if you want to run the Electron desktop config app from source (otherwise download the prebuilt Windows `.exe` from [GitHub Releases](https://github.com/XXXZZQingNing/generate-art-assets-skill/releases)).
+- API keys only for the providers you plan to use (`RunningHub`, `Volcengine Ark`, `fal.ai`, `Tripo3D`, `Koukoutu`, `PicWish`, `Meshy`, `Tencent Hunyuan 3D`, or `APIYI`).
 
-API keys are stored in the user's home directory by the configuration UI. Do not commit local config files, manifests with secrets, generated batches, or `metadata.jsonl`.
+API keys are stored in `%USERPROFILE%\.generate-art-assets\config.json` (`~/.generate-art-assets/config.json`) by the configuration UI. Do not commit local config files, manifests with secrets, generated batches, or `metadata.jsonl`.
 
 ## Install
 
@@ -59,12 +56,33 @@ Reload the Cursor window so Agent can discover `generate-art-assets`.
 
 Other software that calls these image APIs directly should follow [skills/generate-art-assets/references/model-integration.md](skills/generate-art-assets/references/model-integration.md). It lists, per model, the request fields that are actually sent, the aspect-ratio enums, the size tiers, and the custom pixel limits. That includes Image 2.6 (`size` only, no `aspectRatio`), Seedream 5.0 Pro / Flash (max `2K`, its own pixel table), and the difference between Seedream 4.0 / 4.5 / Lite.
 
-## First Run
+## First Run & Desktop Config App
 
-From the installed skill directory, open the configuration UI:
+Recommended: use the **Electron desktop config app** (`desktop/`) to configure API keys and choose which model each use-case step (`frontend-2d`, `concept-art`, `scene-3d`, `model-3d`, `skybox`, `video`) uses.
+
+**Option A — Prebuilt Windows `.exe` (no Node.js required):**
+
+Download the portable Windows executable (`Art-Assets-Config-*-win-x64-portable.exe`) from [GitHub Releases](https://github.com/XXXZZQingNing/generate-art-assets-skill/releases) and double-click to launch.
+
+**Option B — Run Electron from source:**
 
 ```powershell
-python scripts/art_assets.py config-ui
+cd desktop
+npm install
+npm run dev
+```
+
+To build a portable Windows `.exe` locally into `desktop\dist\`:
+
+```powershell
+cd desktop
+npm run dist:win
+```
+
+**Option C — Fallback Python Web Config UI (legacy keys only):**
+
+```powershell
+python skills/generate-art-assets/scripts/art_assets.py config-ui
 ```
 
 The skill deliberately gates paid generation:
@@ -157,7 +175,8 @@ Validate the skill metadata with Codex's skill creator validator:
 
 ```powershell
 python -m pip install PyYAML
-python C:\Users\15815\.codex\skills\.system\skill-creator\scripts\quick_validate.py skills\generate-art-assets
+$codexHome = if ($env:CODEX_HOME) { $env:CODEX_HOME } else { "$env:USERPROFILE\.codex" }
+python "$codexHome\skills\.system\skill-creator\scripts\quick_validate.py" skills\generate-art-assets
 ```
 
 ## License

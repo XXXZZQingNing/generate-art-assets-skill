@@ -28,5 +28,6 @@ api.txt
 outputs/
 work/
 desktop/out/
+desktop/dist/
 node_modules/
 *.tsbuildinfo
