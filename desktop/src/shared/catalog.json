@@ -16,7 +16,7 @@
     {
       "id": "frontend-2d",
       "label": "\u524d\u7aef / \u666e\u901a 2D \u56fe\u7247",
-      "description": "Kiosk and web UI images, posters, sprites, icons, and GIFs. The AI chooses pixel size / aspect ratio from the real slot; the human picks the generation model.",
+      "description": "Kiosk and web UI images, posters, sprites, icons, editable layered SVGs, upscaling, cutouts, and GIFs. The AI chooses pixel size / aspect ratio from the real slot; the human picks the generation model.",
       "projects": ["AR\u52a8\u6f2b\u8fde\u62cd", "yycsi.cloud\u4e3b\u7ad9\u9875\u9762", "\u4e91\u73af\u5883\u5907\u6848\u90e8\u7f72/web", "\u51fb\u9f13\u7eb3\u798f", "\u771f2D\u538b\u611f\u8d11\u9177", "\u6807\u51c6\u53d1\u5e03/*"],
       "steps": [
         {
@@ -34,7 +34,23 @@
             { "provider": "volcengine", "model": "doubao-seedream-5-0-lite-260128", "variant": "seedream-5.0-lite", "label": "Volcengine Seedream 5.0 Lite" },
             { "provider": "volcengine", "model": "doubao-seedream-5-0-pro-260628", "variant": "seedream-5.0-pro", "label": "Volcengine Seedream 5.0 Pro" },
             { "provider": "volcengine", "model": "doubao-seedream-5-0-flash-260915", "variant": "seedream-5.0-flash", "label": "Volcengine Seedream 5.0 Flash" },
+            { "provider": "volcengine", "model": "doubao-seedream-5-5-261028", "variant": "seedream-5.5", "label": "Volcengine Seedream 5.5 (\u539f\u751f RGBA / \u591a\u8f6e\u7f16\u8f91)" },
+            { "provider": "fal", "model": "google/nano-banana-3", "label": "fal.ai Nano Banana 3 (\u6587\u751f\u56fe / \u539f\u751f RGBA / 8K / \u8272\u503c\u4e0e\u5b57\u4f53\u63a7\u5236)" },
+            { "provider": "fal", "model": "google/nano-banana-3/edit", "label": "fal.ai Nano Banana 3 Edit (\u591a\u56fe\u53c2\u8003 / \u906e\u7f69\u5c40\u90e8\u7f16\u8f91 / \u539f\u751f RGBA / 8K)" },
+            { "provider": "fal", "model": "openai/gpt-image-2.6/flare/text-to-image", "label": "fal.ai OpenAI GPT Image 2.6 Flare (\u6587\u751f\u56fe / \u539f\u751f RGBA / \u9ad8\u7cbe\u5ea6\u6392\u7248)" },
+            { "provider": "fal", "model": "openai/gpt-image-2.6/flare/edit", "label": "fal.ai OpenAI GPT Image 2.6 Flare Edit (\u591a\u56fe\u53c2\u8003 / \u906e\u7f69\u4e0e\u6807\u6ce8\u7f16\u8f91 / \u539f\u751f RGBA)" },
+            { "provider": "fal", "model": "openai/gpt-image-2.6/sunburst/text-to-image", "label": "fal.ai OpenAI GPT Image 2.6 Sunburst (\u6587\u751f\u56fe / \u539f\u751f RGBA)" },
+            { "provider": "fal", "model": "openai/gpt-image-2.6/sunburst/edit", "label": "fal.ai OpenAI GPT Image 2.6 Sunburst Edit (\u5c0f\u5e45\u7cbe\u51c6\u591a\u8f6e\u4fee\u6539 / \u4f4e\u6f02\u79fb)" },
             { "provider": "apiyi", "model": "gpt-image-2.5-flare", "label": "APIYI GPT Image 2.5 Flare (legacy)" }
+          ]
+        },
+        {
+          "id": "svg",
+          "label": "SVG \u77e2\u91cf\u5206\u5c42\u751f\u6210",
+          "required": false,
+          "models": [
+            { "provider": "fal", "model": "google/nano-banana-3/svg-layering", "svg": true, "label": "fal.ai Nano Banana 3 SVG Layering (\u76f4\u51fa\u53ef\u7f16\u8f91\u5206\u5c42 SVG + \u5b9e\u65f6\u6587\u5b57 + PNG \u9884\u89c8)", "default": true },
+            { "provider": "fal", "model": "openai/gpt-image-2.6/flare/text-to-image", "svg": true, "label": "fal.ai OpenAI GPT Image 2.6 Flare (SVG \u77e2\u91cf\u8f93\u51fa / svg_model)" }
           ]
         },
         {
@@ -42,7 +58,9 @@
           "label": "GIF \u751f\u6210",
           "required": false,
           "models": [
-            { "provider": "runninghub", "model": "rhart-image-g-2.6-official-token-flare-edit", "path": "rhart-image-g-2.6-official-token/flare/edit", "label": "RunningHub Image 2.6 Flare (GIF)", "gif": true, "default": true }
+            { "provider": "runninghub", "model": "rhart-image-g-2.6-official-token-flare-edit", "path": "rhart-image-g-2.6-official-token/flare/edit", "label": "RunningHub Image 2.6 Flare (GIF)", "gif": true, "default": true },
+            { "provider": "fal", "model": "openai/gpt-image-2.6/flare/text-to-image", "label": "fal.ai OpenAI GPT Image 2.6 Flare (\u6587\u751f GIF \u52a8\u753b)", "gif": true },
+            { "provider": "fal", "model": "openai/gpt-image-2.6/flare/edit", "label": "fal.ai OpenAI GPT Image 2.6 Flare Edit (\u56fe\u751f GIF \u52a8\u753b)", "gif": true }
           ]
         },
         {
@@ -55,7 +73,28 @@
             { "provider": "runninghub", "model": "runninghub-cutout", "app_id": "1873566699474571266", "label": "RunningHub AI-app \u62a0\u56fe" },
             { "provider": "fal", "model": "fal-ai/birefnet/v2", "label": "fal.ai BiRefNet v2" },
             { "provider": "fal", "model": "fal-ai/bria/background/remove", "label": "fal.ai Bria Background Remove" },
+            { "provider": "fal", "model": "bria/rmbg-3", "label": "fal.ai Bria RMBG-3.0 (\u65b0\u4e00\u4ee3\u53bb\u80cc\u666f / \u7fa4\u50cf\u4e0e\u590d\u6742\u9542\u7a7a / \u652f\u6301 prompt \u5f15\u5bfc)" },
+            { "provider": "fal", "model": "google/nano-banana-3/segment", "label": "fal.ai Nano Banana 3 Segment (\u6587\u672c/\u89c6\u89c9\u6807\u6ce8\u591a\u76ee\u6807\u62a0\u56fe\uff0c\u6700\u9ad8 8K)" },
             { "provider": "picwish", "model": "picwish-segmentation", "label": "PicWish \u62a0\u56fe\u5206\u5272" }
+          ]
+        },
+        {
+          "id": "layer_decomposition",
+          "label": "\u56fe\u5c42\u62c6\u5206 / \u5bcc\u6587\u672c OCR",
+          "required": false,
+          "models": [
+            { "provider": "volcengine", "model": "doubao-seedream-5-5-261028", "variant": "seedream-5.5", "layer_decomposition": true, "label": "Volcengine Seedream 5.5 (\u6700\u591a 99 \u5c42 + \u5bcc\u6587\u672c OCR)", "default": true },
+            { "provider": "volcengine", "model": "doubao-seedream-5-0-pro-260628", "variant": "seedream-5.0-pro", "layer_decomposition": true, "label": "Volcengine Seedream 5.0 Pro (\u6700\u591a 16 \u5c42)" },
+            { "provider": "volcengine", "model": "doubao-seedream-5-0-flash-260915", "variant": "seedream-5.0-flash", "layer_decomposition": true, "label": "Volcengine Seedream 5.0 Flash (\u6700\u591a 16 \u5c42)" },
+            { "provider": "fal", "model": "google/nano-banana-3/layer-decomposition", "layer_decomposition": true, "label": "fal.ai Nano Banana 3 (3-6 \u5168\u753b\u5e03\u5bf9\u9f50\u900f\u660e\u56fe\u5c42\uff0c\u6700\u9ad8 8K)" }
+          ]
+        },
+        {
+          "id": "upsample",
+          "label": "\u8d85\u5206\u653e\u5927 (2K / 4K / 8K)",
+          "required": false,
+          "models": [
+            { "provider": "fal", "model": "google/nano-banana-3/upsample", "label": "fal.ai Nano Banana 3 Upsample (1-14 \u5f20\u56fe\u653e\u5927\u81f3 2K/4K/8K)", "default": true }
           ]
         }
       ]
@@ -63,7 +102,7 @@
     {
       "id": "concept-art",
       "label": "\u6982\u5ff5\u56fe\uff08\u573a\u666f / \u6a21\u578b\u6982\u5ff5\uff09",
-      "description": "Scene and 3D-model concept art that feeds the 3D pipelines, following the image-blaster fal.ai flow. The AI writes the prompt and ratio; the human picks the fal model.",
+      "description": "Scene and 3D-model concept art (fal.ai Nano Banana 2/3, GPT Image 2, Volcengine Seedream 5.5), layered SVG generation, RGBA layer decomposition, 8K upsampling, and dense perception maps (depth / normals / instance segmentation).",
       "projects": ["3D/image-blaster/source", "\u4f53\u611f\u8ff7\u5bab/art", "7\u4e2a3D\u5c0f\u4eba/art/references", "AI\u98ce\u683c\u6a21\u677f\u5927\u5168"],
       "steps": [
         {
@@ -72,8 +111,50 @@
           "required": true,
           "models": [
             { "provider": "fal", "model": "fal-ai/nano-banana-2/edit", "label": "fal.ai Nano Banana 2 (edit)", "default": true },
+            { "provider": "fal", "model": "google/nano-banana-3/edit", "label": "fal.ai Nano Banana 3 Edit (\u591a\u8f6e\u4e00\u81f4 / \u906e\u7f69\u7f16\u8f91 / \u539f\u751f RGBA / 8K)" },
+            { "provider": "fal", "model": "google/nano-banana-3", "label": "fal.ai Nano Banana 3 (\u6587\u751f\u56fe / \u539f\u751f RGBA / 8K)" },
+            { "provider": "fal", "model": "openai/gpt-image-2.6/flare/edit", "label": "fal.ai OpenAI GPT Image 2.6 Flare Edit (\u591a\u56fe\u53c2\u8003 / \u906e\u7f69\u6807\u6ce8 / \u539f\u751f RGBA)" },
+            { "provider": "fal", "model": "openai/gpt-image-2.6/sunburst/edit", "label": "fal.ai OpenAI GPT Image 2.6 Sunburst Edit (\u5c0f\u5e45\u7cbe\u51c6\u591a\u8f6e\u4fee\u6539 / \u4f4e\u6f02\u79fb)" },
+            { "provider": "fal", "model": "openai/gpt-image-2.6/flare/text-to-image", "label": "fal.ai OpenAI GPT Image 2.6 Flare (\u6587\u751f\u56fe / \u539f\u751f RGBA)" },
             { "provider": "fal", "model": "openai/gpt-image-2/edit", "label": "fal.ai OpenAI GPT Image 2 (edit)" },
+            { "provider": "volcengine", "model": "doubao-seedream-5-5-261028", "variant": "seedream-5.5", "label": "Volcengine Seedream 5.5 (\u539f\u751f RGBA / \u591a\u8f6e\u7f16\u8f91)" },
             { "provider": "fal", "model": "wildcard", "wildcard": true, "label": "fal.ai \u81ea\u9009\u6a21\u578b\uff08\u9700\u786e\u8ba4 endpoint\uff09" }
+          ]
+        },
+        {
+          "id": "svg",
+          "label": "SVG \u77e2\u91cf\u5206\u5c42\u751f\u6210",
+          "required": false,
+          "models": [
+            { "provider": "fal", "model": "google/nano-banana-3/svg-layering", "svg": true, "label": "fal.ai Nano Banana 3 SVG Layering (\u76f4\u51fa\u53ef\u7f16\u8f91\u5206\u5c42 SVG + PNG \u9884\u89c8)", "default": true },
+            { "provider": "fal", "model": "openai/gpt-image-2.6/flare/text-to-image", "svg": true, "label": "fal.ai OpenAI GPT Image 2.6 Flare (SVG \u77e2\u91cf\u8f93\u51fa / svg_model)" }
+          ]
+        },
+        {
+          "id": "layer_decomposition",
+          "label": "\u6982\u5ff5\u56fe\u56fe\u5c42\u62c6\u5206 / \u5bcc\u6587\u672c OCR",
+          "required": false,
+          "models": [
+            { "provider": "volcengine", "model": "doubao-seedream-5-5-261028", "variant": "seedream-5.5", "layer_decomposition": true, "label": "Volcengine Seedream 5.5 (\u6700\u591a 99 \u5c42 + \u5bcc\u6587\u672c OCR)", "default": true },
+            { "provider": "volcengine", "model": "doubao-seedream-5-0-pro-260628", "variant": "seedream-5.0-pro", "layer_decomposition": true, "label": "Volcengine Seedream 5.0 Pro (\u6700\u591a 16 \u5c42)" },
+            { "provider": "volcengine", "model": "doubao-seedream-5-0-flash-260915", "variant": "seedream-5.0-flash", "layer_decomposition": true, "label": "Volcengine Seedream 5.0 Flash (\u6700\u591a 16 \u5c42)" },
+            { "provider": "fal", "model": "google/nano-banana-3/layer-decomposition", "layer_decomposition": true, "label": "fal.ai Nano Banana 3 (3-6 \u5168\u753b\u5e03\u5bf9\u9f50\u900f\u660e\u56fe\u5c42\uff0c\u6700\u9ad8 8K)" }
+          ]
+        },
+        {
+          "id": "upsample",
+          "label": "\u6982\u5ff5\u56fe\u8d85\u5206\u653e\u5927 (2K / 4K / 8K)",
+          "required": false,
+          "models": [
+            { "provider": "fal", "model": "google/nano-banana-3/upsample", "label": "fal.ai Nano Banana 3 Upsample (2K/4K/8K)", "default": true }
+          ]
+        },
+        {
+          "id": "dense_perception",
+          "label": "\u6df1\u5ea6\u56fe / 3D \u6cd5\u7ebf / \u5b9e\u4f8b\u5206\u5272",
+          "required": false,
+          "models": [
+            { "provider": "fal", "model": "google/nano-banana-3/dense-perception", "label": "fal.ai Nano Banana 3 Dense Perception (metric_depth / surface_normals / instance_segmentation)", "default": true }
           ]
         }
       ]
@@ -90,7 +171,13 @@
           "required": true,
           "models": [
             { "provider": "fal", "model": "fal-ai/nano-banana-2/edit", "label": "fal.ai Nano Banana 2 (edit)", "default": true },
-            { "provider": "fal", "model": "openai/gpt-image-2/edit", "label": "fal.ai OpenAI GPT Image 2 (edit)" }
+            { "provider": "fal", "model": "google/nano-banana-3/edit", "label": "fal.ai Nano Banana 3 (edit)" },
+            { "provider": "fal", "model": "google/nano-banana-3", "label": "fal.ai Nano Banana 3 (text-to-image)" },
+            { "provider": "fal", "model": "openai/gpt-image-2.6/flare/edit", "label": "fal.ai OpenAI GPT Image 2.6 Flare (edit)" },
+            { "provider": "fal", "model": "openai/gpt-image-2.6/sunburst/edit", "label": "fal.ai OpenAI GPT Image 2.6 Sunburst (edit)" },
+            { "provider": "fal", "model": "openai/gpt-image-2.6/flare/text-to-image", "label": "fal.ai OpenAI GPT Image 2.6 Flare (text-to-image)" },
+            { "provider": "fal", "model": "openai/gpt-image-2/edit", "label": "fal.ai OpenAI GPT Image 2 (edit)" },
+            { "provider": "volcengine", "model": "doubao-seedream-5-5-261028", "variant": "seedream-5.5", "label": "Volcengine Seedream 5.5 (\u539f\u751f RGBA / \u591a\u8f6e\u7f16\u8f91)" }
           ]
         },
         {
@@ -99,7 +186,14 @@
           "required": true,
           "models": [
             { "provider": "fal", "model": "fal-ai/hunyuan3d-v3/image-to-3d", "kind": "image_to_3d", "label": "fal.ai Hunyuan3D v3 (image-to-3D)", "default": true },
+            { "provider": "fal", "model": "hunyuan-3d/v3.6/image-to-3d", "kind": "image_to_3d", "label": "fal.ai Hunyuan3D v3.6 (image-to-3D)" },
+            { "provider": "fal", "model": "meshy/v7.5/image-to-3d", "kind": "image_to_3d", "label": "fal.ai Meshy v7.5 (image-to-3D / 4K \u51e0\u4f55 / 8K \u8d34\u56fe)" },
+            { "provider": "fal", "model": "meshy/v7.5/multi-image-to-3d", "kind": "image_to_3d", "label": "fal.ai Meshy v7.5 Multi-Image (\u591a\u89c6\u56fe\u56fe\u751f 3D / 1-4 \u56fe)" },
             { "provider": "fal", "model": "fal-ai/meshy/v6/image-to-3d", "kind": "image_to_3d", "label": "fal.ai Meshy v6 (image-to-3D)" },
+            { "provider": "fal", "model": "tripo3d/h3.5/image-to-3d", "kind": "image_to_3d", "label": "fal.ai Tripo H3.5 (image-to-3D / \u6700\u9ad8 8K \u8d34\u56fe)" },
+            { "provider": "fal", "model": "tripo3d/h3.5/multiview-to-3d", "kind": "image_to_3d", "label": "fal.ai Tripo H3.5 Multiview (\u591a\u89c6\u56fe\u56fe\u751f 3D / 2-4 \u56fe)" },
+            { "provider": "fal", "model": "hitem3d/hi3d/v3.0/image-to-3d", "kind": "image_to_3d", "label": "fal.ai Hi3D v3.0 (image-to-3D / 2048master / \u652f\u6301 3MF)" },
+            { "provider": "fal", "model": "hitem3d/hi3d/v3.0/multi-view-to-3d", "kind": "image_to_3d", "label": "fal.ai Hi3D v3.0 Multi-View (\u591a\u89c6\u56fe\u56fe\u751f 3D / \u524d\u540e\u5de6\u53f3)" },
             { "provider": "tripo", "model": "v3.1-20260211", "kind": "image_to_3d", "label": "Tripo3D v3.1 (image-to-3D)" }
           ]
         }
@@ -117,8 +211,14 @@
           "required": false,
           "models": [
             { "provider": "fal", "model": "fal-ai/nano-banana-2/edit", "label": "fal.ai Nano Banana 2 (edit)", "default": true },
+            { "provider": "fal", "model": "google/nano-banana-3/edit", "label": "fal.ai Nano Banana 3 (edit)" },
+            { "provider": "fal", "model": "google/nano-banana-3", "label": "fal.ai Nano Banana 3 (text-to-image)" },
+            { "provider": "fal", "model": "openai/gpt-image-2.6/flare/edit", "label": "fal.ai OpenAI GPT Image 2.6 Flare (edit)" },
+            { "provider": "fal", "model": "openai/gpt-image-2.6/sunburst/edit", "label": "fal.ai OpenAI GPT Image 2.6 Sunburst (edit)" },
+            { "provider": "fal", "model": "openai/gpt-image-2.6/flare/text-to-image", "label": "fal.ai OpenAI GPT Image 2.6 Flare (text-to-image)" },
             { "provider": "fal", "model": "openai/gpt-image-2/edit", "label": "fal.ai OpenAI GPT Image 2 (edit)" },
             { "provider": "runninghub", "model": "rhart-image-g-2.5-official-token-flare-edit", "path": "rhart-image-g-2.5-official-token/flare/edit", "label": "RunningHub Image 2.5 Flare (edit)" },
+            { "provider": "volcengine", "model": "doubao-seedream-5-5-261028", "variant": "seedream-5.5", "label": "Volcengine Seedream 5.5 (\u539f\u751f RGBA)" },
             { "provider": "volcengine", "model": "doubao-seedream-4-5-251128", "variant": "seedream-4.5", "label": "Volcengine Seedream 4.5" }
           ]
         },
@@ -128,7 +228,14 @@
           "required": false,
           "models": [
             { "provider": "fal", "model": "fal-ai/hunyuan3d-v3/image-to-3d", "kind": "image_to_3d", "label": "fal.ai Hunyuan3D v3 (image-to-3D)", "default": true },
+            { "provider": "fal", "model": "hunyuan-3d/v3.6/image-to-3d", "kind": "image_to_3d", "label": "fal.ai Hunyuan3D v3.6 (image-to-3D)" },
+            { "provider": "fal", "model": "meshy/v7.5/image-to-3d", "kind": "image_to_3d", "label": "fal.ai Meshy v7.5 (image-to-3D / 4K \u51e0\u4f55 / 8K \u8d34\u56fe)" },
+            { "provider": "fal", "model": "meshy/v7.5/multi-image-to-3d", "kind": "image_to_3d", "label": "fal.ai Meshy v7.5 Multi-Image (\u591a\u89c6\u56fe\u56fe\u751f 3D / 1-4 \u56fe)" },
             { "provider": "fal", "model": "fal-ai/meshy/v6/image-to-3d", "kind": "image_to_3d", "label": "fal.ai Meshy v6 (image-to-3D)" },
+            { "provider": "fal", "model": "tripo3d/h3.5/image-to-3d", "kind": "image_to_3d", "label": "fal.ai Tripo H3.5 (image-to-3D / \u6700\u9ad8 8K \u8d34\u56fe)" },
+            { "provider": "fal", "model": "tripo3d/h3.5/multiview-to-3d", "kind": "image_to_3d", "label": "fal.ai Tripo H3.5 Multiview (\u591a\u89c6\u56fe\u56fe\u751f 3D / 2-4 \u56fe)" },
+            { "provider": "fal", "model": "hitem3d/hi3d/v3.0/image-to-3d", "kind": "image_to_3d", "label": "fal.ai Hi3D v3.0 (image-to-3D / 2048master / \u652f\u6301 3MF)" },
+            { "provider": "fal", "model": "hitem3d/hi3d/v3.0/multi-view-to-3d", "kind": "image_to_3d", "label": "fal.ai Hi3D v3.0 Multi-View (\u591a\u89c6\u56fe\u56fe\u751f 3D / \u524d\u540e\u5de6\u53f3)" },
             { "provider": "tripo", "model": "v3.1-20260211", "kind": "image_to_3d", "label": "Tripo3D v3.1 (image-to-3D)" }
           ]
         },
@@ -138,7 +245,10 @@
           "required": false,
           "models": [
             { "provider": "tripo", "model": "v3.1-20260211", "kind": "text_to_3d", "label": "Tripo3D v3.1 (text-to-3D)", "default": true },
+            { "provider": "fal", "model": "meshy/v7.5/text-to-3d", "kind": "text_to_3d", "label": "fal.ai Meshy v7.5 (text-to-3D / 4K \u51e0\u4f55 / 8K \u8d34\u56fe)" },
             { "provider": "fal", "model": "fal-ai/meshy/v6/text-to-3d", "kind": "text_to_3d", "label": "fal.ai Meshy v6 (text-to-3D)" },
+            { "provider": "fal", "model": "tripo3d/h3.5/text-to-3d", "kind": "text_to_3d", "label": "fal.ai Tripo H3.5 (text-to-3D / \u6700\u9ad8 8K \u8d34\u56fe)" },
+            { "provider": "fal", "model": "hunyuan-3d/v3.6/text-to-3d", "kind": "text_to_3d", "label": "fal.ai Hunyuan3D v3.6 (text-to-3D)" },
             { "provider": "fal", "model": "fal-ai/hunyuan-3d/v3.1/pro/text-to-3d", "kind": "text_to_3d", "label": "fal.ai Hunyuan3D v3.1 Pro (text-to-3D)" },
             { "provider": "meshy", "model": "latest", "kind": "text_to_3d", "label": "Meshy (text-to-3D)" },
             { "provider": "hunyuan3d", "model": "3.1", "kind": "text_to_3d", "label": "\u817e\u8baf\u6df7\u5143 3D 3.1 (text-to-3D)" }
@@ -151,7 +261,8 @@
           "models": [
             { "provider": "tripo", "model": "v1.0-20240301", "kind": "rig", "label": "Tripo3D Rig v1.0 (\u4eba\u5f62 biped)" },
             { "provider": "meshy", "model": "auto-rigging", "label": "Meshy Auto-Rigging", "default": true },
-            { "provider": "fal", "model": "fal-ai/meshy/rigging", "kind": "rig", "label": "fal.ai Meshy Rigging" },
+            { "provider": "fal", "model": "fal-ai/meshy/rigging", "kind": "rig", "label": "fal.ai Meshy Rigging (\u652f\u6301\u624b\u6307\u4e0e UE5/Unity/Mixamo \u9aa8\u9abc\u6a21\u677f)" },
+            { "provider": "fal", "model": "hyper3d/rigging", "kind": "rig", "label": "fal.ai Hyper3D Rigging (auto/human/custom \u9aa8\u9abc + \u52a8\u753b\u9884\u8bbe)" },
             { "provider": "hunyuan3d", "model": "auto-rigging", "label": "\u6df7\u5143 Auto-Rigging" }
           ]
         },
@@ -161,6 +272,7 @@
           "required": false,
           "models": [
             { "provider": "tripo", "model": "v2.5-20260210", "kind": "rig", "rig_type": "quadruped", "label": "Tripo3D Rig v2.5 (\u56db\u8db3/\u751f\u7269)", "default": true },
+            { "provider": "fal", "model": "hyper3d/rigging", "kind": "rig", "bone_template": "quadruped", "label": "fal.ai Hyper3D Rigging (\u56db\u8db3/\u9e1f\u7c7b/\u9f99/\u602a\u517d/\u81ea\u5b9a\u4e49\u9aa8\u9abc)" },
             { "provider": "hunyuan3d", "model": "auto-rigging", "label": "\u6df7\u5143 Auto-Rigging" }
           ]
         },
@@ -171,7 +283,8 @@
           "models": [
             { "provider": "tripo", "model": "animations/retarget", "kind": "animate", "label": "Tripo3D Animation Retarget" },
             { "provider": "meshy", "model": "preset-animation", "label": "Meshy Preset Animation", "default": true },
-            { "provider": "fal", "model": "meshy/rigging/multi-animation", "kind": "animate", "label": "fal.ai Meshy Multi Animation" },
+            { "provider": "fal", "model": "meshy/rigging/multi-animation", "kind": "animate", "label": "fal.ai Meshy Multi Animation (\u652f\u6301\u624b\u6307\u4e0e\u9aa8\u9abc\u6a21\u677f)" },
+            { "provider": "fal", "model": "hyper3d/rigging", "kind": "animate", "label": "fal.ai Hyper3D Rigging Animations (\u7ed1\u9aa8\u5e76\u9644\u52a0\u52a8\u753b\u9884\u8bbe/FBX)" },
             { "provider": "fal", "model": "fal-ai/hunyuan-motion", "kind": "animate", "label": "fal.ai Hunyuan Motion" },
             { "provider": "hunyuan3d", "model": "HY-Motion-1.0", "label": "\u6df7\u5143 HY-Motion-1.0" }
           ]
@@ -192,7 +305,7 @@
     {
       "id": "skybox",
       "label": "\u5929\u7a7a\u76d2",
-      "description": "Game skybox as a seamless equirectangular panorama on fal.ai. Nano Banana 2 has no 2:1 preset; the nearest wide ratio is 21:9. The AI writes the panorama prompt.",
+      "description": "Game skybox as a seamless equirectangular panorama on fal.ai or RunningHub. Neither Nano Banana 2 nor RunningHub NB2.1 has a 2:1 preset; the nearest wide ratio is 21:9. The AI writes the panorama prompt.",
       "projects": ["3D/image-blaster/worlds", "\u538b\u611f\u8dd1\u9177", "\u4f53\u611f\u8ff7\u5bab", "\u9713\u8679\u9a91\u884c"],
       "steps": [
         {
@@ -201,8 +314,51 @@
           "required": true,
           "models": [
             { "provider": "fal", "model": "fal-ai/nano-banana-2", "label": "fal.ai Nano Banana 2", "skybox": true, "default": true },
+            { "provider": "fal", "model": "google/nano-banana-3", "label": "fal.ai Nano Banana 3 (8K \u5168\u666f\u5929\u7a7a\u76d2)", "skybox": true },
+            { "provider": "fal", "model": "google/nano-banana-3/edit", "label": "fal.ai Nano Banana 3 (edit)", "skybox": true },
+            { "provider": "fal", "model": "openai/gpt-image-2.6/flare/text-to-image", "label": "fal.ai OpenAI GPT Image 2.6 Flare", "skybox": true },
+            { "provider": "fal", "model": "openai/gpt-image-2.6/flare/edit", "label": "fal.ai OpenAI GPT Image 2.6 Flare (edit)", "skybox": true },
+            { "provider": "fal", "model": "openai/gpt-image-2.6/sunburst/text-to-image", "label": "fal.ai OpenAI GPT Image 2.6 Sunburst", "skybox": true },
             { "provider": "fal", "model": "openai/gpt-image-2", "label": "fal.ai GPT Image 2", "skybox": true },
-            { "provider": "fal", "model": "fal-ai/nano-banana-2/edit", "label": "fal.ai Nano Banana 2 (edit)", "skybox": true }
+            { "provider": "fal", "model": "fal-ai/nano-banana-2/edit", "label": "fal.ai Nano Banana 2 (edit)", "skybox": true },
+            { "provider": "runninghub", "model": "rhart-image-n-nb21-official-text-to-image", "path": "rhart-image-n-nb21-official/text-to-image", "label": "RunningHub \u5168\u80fd\u56fe\u7247 V2.1 (NB2.1 text-to-image, 1k/2k/4k)", "skybox": true }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "video",
+      "label": "\u89c6\u9891\u751f\u6210",
+      "description": "AI video generation, editing, and extension via Volcengine Ark Seedance 2.5 / 2.0 or fal.ai Kling 4.0 / HappyWan Prime, plus fal.ai Nano Banana 3 video-to-image frame/poster synthesis.",
+      "projects": ["\u5ba3\u4f20\u89c6\u9891", "\u8fc7\u573a\u52a8\u753b", "\u4e92\u52a8\u80cc\u666f\u89c6\u9891", "AR/\u5927\u5c4f\u52a8\u6001\u7d20\u6750"],
+      "steps": [
+        {
+          "id": "generate",
+          "label": "\u89c6\u9891\u751f\u6210 / \u7f16\u8f91 / \u5ef6\u957f",
+          "required": true,
+          "models": [
+            { "provider": "volcengine", "model": "doubao-seedance-2-5-260628", "variant": "seedance-2.5", "label": "Volcengine Seedance 2.5 (4K/30s/MOV/\u6837\u7247\u6a21\u5f0f)", "default": true },
+            { "provider": "volcengine", "model": "doubao-seedance-2-5-flash-261115", "variant": "seedance-2.5-flash", "label": "Volcengine Seedance 2.5 Flash (720p/30s/MOV)" },
+            { "provider": "volcengine", "model": "doubao-seedance-2-0-260128", "variant": "seedance-2.0", "label": "Volcengine Seedance 2.0 (4K/15s/MP4)" },
+            { "provider": "volcengine", "model": "doubao-seedance-2-0-fast-260128", "variant": "seedance-2.0-fast", "label": "Volcengine Seedance 2.0 Fast (720p/15s/MP4)" },
+            { "provider": "volcengine", "model": "doubao-seedance-2-0-mini-260615", "variant": "seedance-2.0-mini", "label": "Volcengine Seedance 2.0 Mini (720p/15s/MP4)" },
+            { "provider": "fal", "model": "kling/v4/text-to-video", "label": "fal.ai Kling 4.0 (4K/10bit HDR/3-30s, \u81ea\u52a8\u8def\u7531\u6587\u751f/\u9996\u5c3e\u5e27/\u53c2\u8003/\u7f16\u8f91)" },
+            { "provider": "fal", "model": "kling/v4/image-to-video", "label": "fal.ai Kling 4.0 Image-to-Video (\u9996\u5c3e\u5e27+\u4e2d\u95f4\u5173\u952e\u5e27/4K HDR)" },
+            { "provider": "fal", "model": "kling/v4/reference-to-video", "label": "fal.ai Kling 4.0 Reference-to-Video (\u591a\u56fe/\u89c6\u9891/\u89d2\u8272\u53c2\u8003/4K HDR)" },
+            { "provider": "fal", "model": "kling/v4/video-to-video/edit", "label": "fal.ai Kling 4.0 Video Edit (\u89c6\u9891\u7f16\u8f91/4K HDR)" },
+            { "provider": "fal", "model": "alibaba/happy-wan/prime/text-to-video", "label": "fal.ai HappyWan Prime (1080p/\u542b\u97f3\u9891, \u81ea\u52a8\u8def\u7531\u6587\u751f/\u9996\u5c3e\u5e27/\u53c2\u8003/\u7f16\u8f91/\u5ef6\u957f)" },
+            { "provider": "fal", "model": "alibaba/happy-wan/prime/image-to-video", "label": "fal.ai HappyWan Prime Image-to-Video (\u9996\u5c3e\u5e27\u751f\u89c6\u9891/\u542b\u97f3\u9891)" },
+            { "provider": "fal", "model": "alibaba/happy-wan/prime/reference-to-video", "label": "fal.ai HappyWan Prime Reference-to-Video (\u56fe/\u89c6\u9891/\u97f3\u9891\u5168\u80fd\u53c2\u8003)" },
+            { "provider": "fal", "model": "alibaba/happy-wan/prime/edit-video", "label": "fal.ai HappyWan Prime Edit Video (\u89c6\u9891\u6307\u4ee4\u7f16\u8f91)" },
+            { "provider": "fal", "model": "alibaba/happy-wan/prime/extend-video", "label": "fal.ai HappyWan Prime Extend Video (\u89c6\u9891\u5ef6\u957f\u7eed\u5199)" }
+          ]
+        },
+        {
+          "id": "video_to_image",
+          "label": "\u89c6\u9891\u751f\u56fe / \u6d77\u62a5\u62bd\u5e27",
+          "required": false,
+          "models": [
+            { "provider": "fal", "model": "google/nano-banana-3/video-to-image", "label": "fal.ai Nano Banana 3 Video-to-Image (\u89c6\u9891/YouTube \u65f6\u5e8f\u4e0a\u4e0b\u6587\u751f\u56fe)", "default": true }
           ]
         }
       ]

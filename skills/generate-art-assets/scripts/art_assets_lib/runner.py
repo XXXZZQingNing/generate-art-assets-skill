@@ -2,11 +2,14 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from . import catalog
+from . import falai
 from .cutout import remove_background
 from .images import generate_image
+from .layers import decompose_layers
 from .manifest import load_manifest
 from .runninghub import generate_gif
 from .three_d import animate, convert, generate_3d, rig
+from .videos import generate_video
 
 
 DEFAULT_MAX_WORKERS = 3
@@ -38,6 +41,8 @@ def _run_item(item, target, config, metadata_dir):
             extra["use_case"] = use_case
         if step:
             extra["step"] = step
+        if item.get("background") is not None:
+            extra["background"] = item["background"]
         return generate_image(
             item["prompt"],
             target,
@@ -48,16 +53,84 @@ def _run_item(item, target, config, metadata_dir):
             output_format=item.get("format"),
             **extra,
         )
+    if kind == "svg":
+        return falai.generate_svg(
+            item["prompt"],
+            target,
+            config,
+            use_case=use_case or "frontend-2d",
+            step=step or "svg",
+            size=item.get("size"),
+            metadata_dir=metadata_dir,
+            provider_options=options,
+        )
+    if kind == "upsample":
+        return falai.upsample_image(
+            target,
+            config,
+            use_case=use_case or "frontend-2d",
+            step=step or "upsample",
+            resolution=options.get("resolution") or item.get("size"),
+            output_format=item.get("format"),
+            metadata_dir=metadata_dir,
+            provider_options=options,
+        )
+    if kind == "dense-perception":
+        return falai.dense_perception(
+            target,
+            config,
+            use_case=use_case or "concept-art",
+            step=step or "dense_perception",
+            prompt=item.get("prompt"),
+            metadata_dir=metadata_dir,
+            provider_options=options,
+        )
+    if kind == "layer-decomposition":
+        return decompose_layers(
+            target,
+            config,
+            prompt=item.get("prompt"),
+            use_case=use_case or "concept-art",
+            step=step or "layer_decomposition",
+            size=item.get("size"),
+            output_format=item.get("format"),
+            metadata_dir=metadata_dir,
+            provider_options=options,
+        )
     if kind == "gif":
         entry = catalog.resolve(config, use_case or "frontend-2d", step or "gif")
+        gif_model = options.get("model") or entry.get("model")
+        gif_provider = (options.get("provider") or ("fal" if falai.is_gpt_image_26(gif_model or "") else entry.get("provider")) or "runninghub").lower()
+        if gif_provider == "fal":
+            return falai.generate_gif(
+                item["prompt"],
+                target,
+                config,
+                endpoint=gif_model,
+                size=item.get("size"),
+                background=item.get("background") or options.get("background"),
+                metadata_dir=metadata_dir,
+                provider_options=options,
+            )
         return generate_gif(
             item["prompt"],
             target,
             config,
             metadata_dir=metadata_dir,
-            model=options.get("model") or entry.get("model"),
+            model=gif_model,
             path=options.get("path") or entry.get("path"),
             size=item.get("size"),
+            provider_options=options,
+        )
+    if kind == "video":
+        return generate_video(
+            item.get("prompt"),
+            target,
+            config,
+            use_case=use_case or "video",
+            step=step or "generate",
+            output_format=item.get("format"),
+            metadata_dir=metadata_dir,
             provider_options=options,
         )
     if kind == "cutout":
@@ -68,7 +141,14 @@ def _run_item(item, target, config, metadata_dir):
         return remove_background(target, config, metadata_dir=metadata_dir, **options)
     if kind == "model-3d":
         if use_case and not options.get("provider"):
-            has_image = bool(options.get("image_url") or options.get("image_file"))
+            has_image = bool(
+                options.get("image_url")
+                or options.get("image_file")
+                or options.get("image_urls")
+                or options.get("image_files")
+                or options.get("front_image_url")
+                or options.get("front_image_file")
+            )
             default_step = "image_to_3d" if has_image else ("text_to_3d" if use_case == "model-3d" else "image_to_3d")
             entry = catalog.resolve(config, use_case, step or default_step)
             options.setdefault("provider", entry.get("provider"))
@@ -85,6 +165,8 @@ def _run_item(item, target, config, metadata_dir):
             options.setdefault("model", entry.get("model"))
             if entry.get("rig_type"):
                 options.setdefault("rig_type", entry["rig_type"])
+            if entry.get("bone_template"):
+                options.setdefault("bone_template", entry["bone_template"])
         return rig(target, config, metadata_dir=metadata_dir, **options)
     if kind == "animation":
         if use_case and not options.get("provider"):

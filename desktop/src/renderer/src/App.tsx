@@ -273,7 +273,7 @@ export function App() {
               </div>
               <SecretInput
                 label="RunningHub API Key"
-                hint="Image 2.5 / Image 2.6 GIF / AI-app 抠图共用"
+                hint="Image 2.5 / Image 2.6 GIF / NB2.1 天空盒 / AI-app 抠图共用"
                 value={config.runninghub.api_key}
                 onChange={(v) =>
                   updateConfig((d) => {
@@ -283,7 +283,7 @@ export function App() {
               />
               <SecretInput
                 label="火山方舟 Volcengine Ark API Key"
-                hint="doubao-seedream 4.0 / 4.5 / 5.0"
+                hint="doubao-seedream 4.0 / 4.5 / 5.0 / 5.5 & doubao-seedance 2.0 / 2.5"
                 value={config.volcengine.api_key}
                 onChange={(v) =>
                   updateConfig((d) => {
@@ -310,7 +310,7 @@ export function App() {
               </div>
               <SecretInput
                 label="fal.ai API Key (FAL_KEY)"
-                hint="Nano Banana 2 / GPT Image 2 / Hunyuan3D v3 / Meshy v6 / BiRefNet"
+                hint="Nano Banana 3 / GPT Image 2.6 (图/GIF/SVG) / Bria RMBG-3.0 / Hunyuan3D v3.6 / Meshy v7.5 / Tripo H3.5 / Hi3D v3.0 / Hyper3D Rigging / Kling 4.0 / HappyWan Prime"
                 value={config.fal.api_key}
                 onChange={(v) =>
                   updateConfig((d) => {
@@ -479,7 +479,7 @@ export function App() {
                     })
                   }
                 />
-                Volcengine 生成图片添加水印 (watermark)
+                Volcengine 生成图片/视频添加水印 (watermark)
               </label>
             </section>
 

@@ -5,8 +5,13 @@ export interface CatalogModelEntry {
   path?: string;
   variant?: string;
   kind?: string;
+  rig_type?: string;
+  bone_template?: string;
   app_id?: string;
   gif?: boolean;
+  svg?: boolean;
+  layer_decomposition?: boolean;
+  skybox?: boolean;
   wildcard?: boolean;
   default?: boolean;
 }

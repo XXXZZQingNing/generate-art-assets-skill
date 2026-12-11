@@ -98,11 +98,46 @@ python scripts/art_assets.py generate-image --prompt "Stylized gold coin icon" -
 
 That call uses the default model `gpt-image-2.5-flare` and 3:4 (`1536x2048`). Pass `--size` or `--model` when the project slot needs something else. Official sizes must be legal (16-pixel edges, about 0.65MP–8.3MP).
 
+Generate a native RGBA transparent PNG with Volcengine Seedream 5.5 (`doubao-seedream-5-5-261028`):
+
+```powershell
+python scripts/art_assets.py generate-image --model doubao-seedream-5-5-261028 --background transparent --size 2K --prompt "Stylized crystal badge icon, transparent background" --target .\GeneratedArt\badge.png
+```
+
+Decompose a game concept plate or poster into 1 base plate + up to 99 transparent PNG layers (plus `layers.json`, rich-text OCR, and an interactive `preview.html`):
+
+```powershell
+python scripts/art_assets.py decompose-layers --image-file .\concept.png --target .\GeneratedArt\concept_layers --prompt "将前景、中景建筑、角色与道具拆分为独立透明图层，并自然补全底图" --size 2K --max-images 40 --text-recognition
+```
+
+Generate a direct, self-contained editable layered SVG (+ flat PNG preview) with fal.ai Google Nano Banana 3 (`google/nano-banana-3/svg-layering`):
+
+```powershell
+python scripts/art_assets.py generate-svg --prompt "Minimalist jazz festival poster, geometric saxophone, terracotta #D94E34 and navy #14213D, title 'PARIS JAZZ 2026'" --target .\GeneratedArt\jazz-poster.svg --aspect-ratio 3:4 --resolution 2K --thinking-level high
+```
+
+Upscale images to 4K / 8K or generate pixel-aligned depth / 3D normal / instance-segmentation maps with Nano Banana 3:
+
+```powershell
+python scripts/art_assets.py upsample-image --image-file .\poster-2k.png --target .\GeneratedArt\poster-8k.png --resolution 8K
+python scripts/art_assets.py dense-perception --image-file .\concept.png --task surface_normals --target .\GeneratedArt\concept-normals.png --resolution 2K
+```
+
+Generate a 360 skybox panorama with RunningHub NB2.1 (`rhart-image-n-nb21-official-text-to-image`, `1k`/`2k`/`4k`, default `21:9` for `skybox`):
+
+```powershell
+python scripts/art_assets.py generate-image --use-case skybox --model rhart-image-n-nb21-official-text-to-image --resolution 2k --thinking-level medium --prompt "Seamless 360 equirectangular twilight desert skybox panorama, no text" --target .\GeneratedArt\skybox.png
+```
+
 Generate a 3D model with the default Hunyuan 3D backend:
 
 ```powershell
 python scripts/art_assets.py generate-3d --prompt "Stylized low-poly surfboard prop" --target .\GeneratedArt\surfboard.glb --target-formats glb,fbx
 ```
+
+fal.ai also offers Tencent Hy3D 3.6. Pick it in the desktop app under the image-to-3D or text-to-3D step. The ids are `hunyuan-3d/v3.6/image-to-3d` and `hunyuan-3d/v3.6/text-to-3d`. The previous Hunyuan3D v3 choice stays the default, so an existing saved config does not switch by itself.
+
+Optional fields go in the manifest `provider_options`: `generate_type` (`Normal` for a textured mesh, `Geometry` for a white mesh), `face_count` (1000 to 2000000), `enable_pbr`, `texture_resolution` (`2k`, `4k`, or `8k`), `texture_format`, and `seamless_texture`. Text-to-3D can also set `style` to `qinghuaci`, `china_style`, `sculpture`, `cartoon`, or `cyberpunk`. A single reference image is enough. Extra camera views use `view_images`.
 
 Use Meshy for a specific 3D item when needed:
 

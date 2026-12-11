@@ -6,8 +6,13 @@ from . import catalog
 
 SUPPORTED_TYPES = {
     "image",
+    "svg",
     "gif",
+    "video",
     "cutout",
+    "layer-decomposition",
+    "upsample",
+    "dense-perception",
     "texture",
     "ui-sprite",
     "model-3d",
@@ -16,7 +21,7 @@ SUPPORTED_TYPES = {
     "convert",
 }
 
-PROMPT_TYPES = {"image", "gif", "texture", "ui-sprite"}
+PROMPT_TYPES = {"image", "svg", "gif", "texture", "ui-sprite"}
 
 
 class ManifestError(ValueError):
@@ -45,8 +50,42 @@ def _validate_item(item, index):
         raise ManifestError(f"item {item['id']} missing required field: prompt")
     if item["type"] == "model-3d":
         opts = item.get("provider_options") or {}
-        if not item.get("prompt") and not opts.get("image_url") and not opts.get("image_file"):
+        has_img = bool(
+            opts.get("image_url")
+            or opts.get("image_file")
+            or opts.get("image_urls")
+            or opts.get("image_files")
+            or opts.get("front_image_url")
+            or opts.get("front_image_file")
+        )
+        if not item.get("prompt") and not has_img:
             raise ManifestError(f"item {item['id']} missing required field: prompt or provider_options.image_url")
+    if item["type"] == "layer-decomposition":
+        opts = item.get("provider_options") or {}
+        if not opts.get("image_url") and not opts.get("image_file"):
+            raise ManifestError(
+                f"item {item['id']} missing required field: provider_options.image_url or provider_options.image_file"
+            )
+    if item["type"] == "upsample":
+        opts = item.get("provider_options") or {}
+        if not (opts.get("image_url") or opts.get("image_file") or opts.get("image_urls") or opts.get("image_files")):
+            raise ManifestError(
+                f"item {item['id']} missing required field: provider_options.image_url(s) or image_file(s)"
+            )
+    if item["type"] == "dense-perception":
+        opts = item.get("provider_options") or {}
+        if not opts.get("image_url") and not opts.get("image_file"):
+            raise ManifestError(
+                f"item {item['id']} missing required field: provider_options.image_url or provider_options.image_file"
+            )
+        if not opts.get("task"):
+            raise ManifestError(f"item {item['id']} missing required field: provider_options.task")
+    if item["type"] == "video":
+        opts = item.get("provider_options") or {}
+        if not item.get("prompt") and not opts.get("draft_task_id"):
+            raise ManifestError(
+                f"item {item['id']} missing required field: prompt or provider_options.draft_task_id"
+            )
     if item.get("use_case"):
         if catalog.category(item["use_case"]) is None:
             raise ManifestError(f"item {item['id']} has unknown use_case: {item['use_case']}")

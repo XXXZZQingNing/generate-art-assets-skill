@@ -1,4 +1,4 @@
 interface:
   display_name: "Generate Art Assets"
   short_description: "Batch-generate game art via AI APIs and manifest"
-  default_prompt: "Use $generate-art-assets when the project needs AI-generated textures, UI sprites, cutouts, or 3D models."
+  default_prompt: "Use $generate-art-assets when the project needs AI-generated textures, UI sprites, editable layered SVGs, 8K upscales, depth/normal maps, cutouts, layered concept art, Seedance videos, or 3D models."

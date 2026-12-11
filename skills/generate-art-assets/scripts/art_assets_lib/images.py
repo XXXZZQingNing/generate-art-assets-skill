@@ -36,7 +36,7 @@ def infer_provider(model):
         return "volcengine"
     if text.startswith("rhart-") or text.startswith("dola-"):
         return "runninghub"
-    if text.startswith("fal-ai/") or text.startswith("openai/"):
+    if text.startswith("fal-ai/") or text.startswith("openai/") or text.startswith("google/"):
         return "fal"
     return "apiyi"
 
@@ -52,10 +52,13 @@ def generate_image(
     model=None,
     size=None,
     quality=None,
+    background=None,
     output_format=None,
     aspect_ratio=None,
     image_url=None,
     image_file=None,
+    image_urls=None,
+    image_files=None,
     metadata_dir=None,
     provider_options=None,
     **kwargs,
@@ -72,6 +75,11 @@ def generate_image(
     options.pop("provider", None)
 
     if provider == "runninghub":
+        rh_aspect_ratio = aspect_ratio
+        if (entry or {}).get("skybox") and not rh_aspect_ratio and not options.get("aspect_ratio"):
+            size_val = size or options.get("size")
+            if not size_val or str(size_val).strip().lower() in runninghub.NB21_RESOLUTIONS:
+                rh_aspect_ratio = "21:9"
         return runninghub.generate_image(
             prompt,
             target_path,
@@ -81,11 +89,13 @@ def generate_image(
             path=(entry or {}).get("path") or options.get("path"),
             gif=bool((entry or {}).get("gif") or options.get("gif")),
             size=size,
-            aspect_ratio=aspect_ratio,
+            aspect_ratio=rh_aspect_ratio,
             quality=quality,
+            background=background,
             output_format=output_format,
             image_url=image_url,
             image_file=image_file,
+            image_urls=image_urls,
             metadata_dir=metadata_dir,
             provider_options=options,
             **kwargs,
@@ -100,8 +110,11 @@ def generate_image(
             variant=(entry or {}).get("variant") or options.get("variant"),
             size=size,
             output_format=output_format,
+            background=background,
             image_url=image_url,
             image_file=image_file,
+            image_urls=image_urls,
+            image_files=image_files,
             metadata_dir=metadata_dir,
             provider_options=options,
             **kwargs,
@@ -117,8 +130,13 @@ def generate_image(
             endpoint=model or options.get("model") or options.get("endpoint"),
             image_url=image_url,
             image_file=image_file,
+            image_urls=image_urls,
+            image_files=image_files,
             aspect_ratio=aspect_ratio,
             output_format=output_format,
+            quality=quality,
+            background=background,
+            size=size,
             metadata_dir=metadata_dir,
             provider_options=options,
             **kwargs,

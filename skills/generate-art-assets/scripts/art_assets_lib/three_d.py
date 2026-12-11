@@ -44,7 +44,7 @@ def generate_3d(prompt, target_path, config, http=None, metadata_dir=None, **kwa
             http=http,
             endpoint=model,
             metadata_dir=metadata_dir,
-            **_select(kwargs, {"image_url", "image_file", "provider_options", "poll_interval", "timeout_seconds"}),
+            **_select(kwargs, {"image_url", "image_file", "image_urls", "image_files", "provider_options", "poll_interval", "timeout_seconds"}),
         )
     if provider == "tripo":
         has_image = bool(kwargs.get("image_url") or kwargs.get("image_file"))
@@ -80,13 +80,18 @@ def rig(target_path, config, http=None, metadata_dir=None, **kwargs):
     if provider == "meshy":
         return meshy_rig(target_path, config, http=http, metadata_dir=metadata_dir, **_select(kwargs, {"model_url", "input_task_id", "height_meters"}))
     if provider == "fal":
+        fal_opts = dict(kwargs.get("provider_options") or {})
+        for extra_key in ("bone_template", "rig_type", "creature", "include_fingers", "skeleton_template", "animation_presets"):
+            if kwargs.get(extra_key) is not None and extra_key not in fal_opts:
+                fal_opts[extra_key] = kwargs[extra_key]
         return falai.rig_model(
             target_path,
             config,
             http=http,
             endpoint=endpoint,
             metadata_dir=metadata_dir,
-            **_select(kwargs, {"model_url", "image_file", "provider_options", "poll_interval", "timeout_seconds", "action_id"}),
+            provider_options=fal_opts or None,
+            **_select(kwargs, {"model_url", "image_file", "poll_interval", "timeout_seconds", "action_id"}),
         )
     if provider == "tripo":
         return tripo3d.rig_model(
@@ -252,7 +257,13 @@ def _hunyuan_plan_model(kind, options, api):
 
 def _provider(config, values):
     options = values.get("provider_options") if isinstance(values.get("provider_options"), dict) else {}
-    return (values.get("provider") or options.get("provider") or config.get("three_d", {}).get("provider") or "meshy").lower()
+    explicit = values.get("provider") or options.get("provider")
+    if explicit:
+        return explicit.lower()
+    model = str(values.get("model") or options.get("model") or values.get("endpoint") or options.get("endpoint") or "").lower()
+    if model.startswith(("fal-ai/", "meshy/", "hunyuan-3d/", "tripo3d/", "hitem3d/", "hyper3d/")):
+        return "fal"
+    return (config.get("three_d", {}).get("provider") or "meshy").lower()
 
 
 def _strip_provider(kwargs):

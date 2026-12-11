@@ -45,22 +45,26 @@ Skill 的 CLI 只调用其中一部分。接入新软件时以本文的字段表
 | `response_format` | 始终 | 建议 `b64_json`。也可以用默认的 `url`，但 URL 是临时的 |
 | `watermark` | 始终 | 布尔值。去掉水印发 `false` |
 | `image` | 有参考图时 | 1 张发字符串，多张发字符串数组。值为 HTTPS URL 或 `data:image/...;base64,...` |
-| `output_format` | 仅 5.0 Lite / Pro / Flash | `png` 或 `jpeg`。4.0 和 4.5 **不要发** |
-| `sequential_image_generation` | 仅 4.0 / 4.5 / 5.0 Lite，且只要一张图时 | 固定 `"disabled"`。5.0 Pro 和 5.0 Flash **不要发**，会拒 |
+| `output_format` | 仅 5.0 Lite / Pro / Flash / 5.5 | `png` 或 `jpeg`（5.5 默认 `png`）。4.0 和 4.5 **不要发**。图层拆分时仅控制底图格式，图层恒为 `png` |
+| `background` | 仅图片生成场景（5.5 / 5.0 Pro / 5.0 Flash） | 5.5：`auto`（默认）/ `transparent`（原生 RGBA）/ `opaque`（多轮编辑推荐）。`transparent` 时 `output_format` 必须为 `png`。**图层拆分场景不要发，传了会报错** |
+| `layer_decomposition` | 仅图层拆分场景（5.5 / 5.0 Pro / 5.0 Flash） | 设为 `true` 开启图层拆分；仅支持单张 PNG/JPEG 输入图，`size` 仅支持 `auto` / `1K` / `1.5K` / `2K` |
+| `layer_decomposition_options` | 仅 5.5 图层拆分场景 | `{ "max_images": 2..100, "text_recognition": true\|false }`；`max_images` 默认 30（1 底图 + 最多 99 图层），`text_recognition` 为规整文字图层返回富文本 OCR |
+| `sequential_image_generation` | 仅 4.0 / 4.5 / 5.0 Lite，且只要一张图时 | 固定 `"disabled"`。5.0 Pro、5.0 Flash 和 5.5 **不要发**，会拒 |
 | `tools` | 仅 5.0 Lite 且需要联网时 | `[{ "type": "web_search" }]`。其他型号不要发 |
 | `stream` | 不要发 | Pro / Flash 不支持流式出图 |
 
 成功时读 `data[].b64_json` 或 `data[].url`。业务错误可能在顶层 `error.message`，也可能在 `data[0].error.message`。
 
-### 1.2 五个型号差在哪
+### 1.2 六个型号差在哪
 
-| 变体 | 发给接口的 `model` | 档位 `size` | 自定义总像素 | 参考图上限 | `output_format` | 组图字段 | 联网搜索 |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| Seedream 4.0 | `doubao-seedream-4-0-250828` | `1K` `2K` `4K` | 921,600 – 16,777,216 | 14 | 不支持 | 可发 `disabled` | 不支持 |
-| Seedream 4.5 | `doubao-seedream-4-5-251128` | `2K` `4K` | 3,686,400 – 16,777,216 | 14 | 不支持 | 可发 `disabled` | 不支持 |
-| Seedream 5.0 Lite | `doubao-seedream-5-0-lite-260128` | `2K` `3K` `4K` | 3,686,400 – 16,777,216 | 14 | `png` / `jpeg` | 可发 `disabled` | 可发 `tools` |
-| Seedream 5.0 Pro | `doubao-seedream-5-0-pro-260628` | `1K` `1.5K` `2K` | 921,600 – 4,624,220 | 10 | `png` / `jpeg` | **不要发** | **不要发** |
-| Seedream 5.0 Flash | `doubao-seedream-5-0-flash-260915` | `1K` `1.5K` `2K` | 921,600 – 4,624,220 | 10 | `png` / `jpeg` | **不要发** | **不要发** |
+| 变体 | 发给接口的 `model` | 档位 `size` | 自定义总像素 | 参考图上限 | `output_format` | 原生 RGBA (`background`) | 图层拆分 / 富文本 OCR | 组图字段 | 联网搜索 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Seedream 4.0 | `doubao-seedream-4-0-250828` | `1K` `2K` `4K` | 921,600 – 16,777,216 | 14 | 不支持 | 不支持 | 不支持 | 可发 `disabled` | 不支持 |
+| Seedream 4.5 | `doubao-seedream-4-5-251128` | `2K` `4K` | 3,686,400 – 16,777,216 | 14 | 不支持 | 不支持 | 不支持 | 可发 `disabled` | 不支持 |
+| Seedream 5.0 Lite | `doubao-seedream-5-0-lite-260128` | `2K` `3K` `4K` | 3,686,400 – 16,777,216 | 14 | `png` / `jpeg` | 不支持 | 不支持 | 可发 `disabled` | 可发 `tools` |
+| Seedream 5.0 Pro | `doubao-seedream-5-0-pro-260628` | `1K` `1.5K` `2K` | 921,600 – 4,624,220 | 10 | `png` / `jpeg` | 仅单张带透明通道 PNG 图生图 | 1 底图 + 最多 16 图层 | **不要发** | **不要发** |
+| Seedream 5.0 Flash | `doubao-seedream-5-0-flash-260915` | `1K` `1.5K` `2K` | 921,600 – 4,624,220 | 10 | `png` / `jpeg` | 仅单张带透明通道 PNG 图生图 | 1 底图 + 最多 16 图层 | **不要发** | **不要发** |
+| Seedream 5.5 | `doubao-seedream-5-5-261028` | `1K` `1.5K` `2K` | 921,600 – 8,294,400（16:9 最高 `3840x2160`） | 10 | `png`（默认） / `jpeg` | 文生图 + 最多 10 张参考图（无需透明通道），`auto` / `transparent` / `opaque` | 1 底图 + 最多 99 图层，`max_images` 2–100 + `text_recognition` 富文本 OCR | **不要发** | **不要发** |
 
 可识别的别名（解析用，请求里仍发正式 ID）：
 
@@ -69,6 +73,7 @@ Skill 的 CLI 只调用其中一部分。接入新软件时以本文的字段表
 - Lite：`doubao-seedream-5.0-lite`、`doubao-seedream-5-0-lite`、`doubao-seedream-5-0-260128`、`seedream-5.0-lite`
 - Pro：`doubao-seedream-5.0-pro`、`doubao-seedream-5-0-pro`、`seedream-5.0-pro`
 - Flash：`doubao-seedream-5.0-flash`、`doubao-seedream-5-0-flash`、`seedream-5.0-flash`
+- 5.5：`doubao-seedream-5.5`、`doubao-seedream-5-5`、`seedream-5.5`（也支持推理接入点 `ep-...`）
 
 默认像素：4.0 / 4.5 / Lite 用 `1728x2304`；Pro / Flash 用 `1776x2368`。这两张都是竖版 3:4，但属于两套不同的像素表，不能混用。
 
@@ -381,6 +386,7 @@ GIF 示例：
 | `rhart-imagine-image-quality-edit` | `rhart-imagine-image-quality/edit` | 最多 3 张，每张 10 MB。字段名是 `imageUrl` | `aspectRatio`：Grok 枚举。`resolution`：`1k` `2k`。`outputFormat`：`jpeg` `png` `webp`。`numImages` 固定 `"1"` |
 | `alibaba-wan-2.7-image-edit` | `alibaba/wan-2.7/image-edit` | 1–9 张，每张 10 MB | 可选 `width`、`height`，整数，各自 512–4096。留空则不发，接口默认 1024。没有 `aspectRatio` |
 | `dola-seedream-5.0-flash-image-to-image` | `dola-Seedream-5.0-flash/image-to-image`（注意路径里的大小写） | 1–10 张，每张 30 MB。提示词 5–5000 字 | 默认发 `resolution`：`1k` `1.5k` `2k`，以及 `outputFormat`：`jpeg` `png`。宽和高**都填了**时改为只发整数 `width`、`height`（240–8192），**不再发 `resolution`**。只填一边则仍走 resolution |
+| `rhart-image-n-nb21-official-text-to-image` | `rhart-image-n-nb21-official/text-to-image` | 无（纯文生图）。提示词 1–20000 字 | **只发** `prompt`、`resolution`（必填：`1k` `2k` `4k`）、可选 `aspectRatio`（Nano Banana 2 枚举，含 `21:9` `4:1` `8:1`；天空盒场景未指定时默认 `21:9`）、可选 `thinkingLevel`（`minimal` `medium` `high`）。不发 `imageUrls` / `outputFormat` / `quality` / `background` |
 
 `resolution` 非法时优先回退 `2k`（Pro Ultra 没有 `2k`，回退到它自己的第一项 `4k`）。`quality` 非法时：枚举里有 `auto` 用 `auto`，否则用 `medium`，再否则用第一项。
 
@@ -567,3 +573,55 @@ HTTP 200 且 `status == 200` 时读 `data.image`。`data.state < 0` 为失败。
 - 火山 Pro / Flash 的 `size` 停在 `2K` 或 4,624,220 像素以内，并用 Pro/Flash 自己的像素表
 - 4.5 没有 `1K`，Lite 没有 `1K`，4.0 没有 `1.5K` 和 `3K`
 - 一个模型的可选字段不要抄到另一个模型的请求体里
+
+---
+
+## 6. 火山方舟 Seedance 视频模型（2.0 / 2.5）
+
+与 Seedream 共用 `https://ark.cn-beijing.volces.com/api/v3` 和 `Authorization: Bearer <ARK_API_KEY>`，采用异步任务接口：
+
+- 提交任务：`POST /contents/generations/tasks`
+- 查询任务：`GET /contents/generations/tasks/{task_id}`（`status` 为 `queued` / `running` / `succeeded` / `failed` / `expired` / `cancelled`）
+- 列表查询：`GET /contents/generations/tasks?page_num=1&page_size=10&filter.status=...&filter.model=...`
+- 删除/取消：`DELETE /contents/generations/tasks/{task_id}`
+
+五个型号差异（详细提示词、2.5 锁定规则与两步样片协议见 [video-generation.md](video-generation.md)）：
+
+| 变体 | 正式 `model` | `resolution` | `duration` | `output_format` | 多模态上限（图/视/音） | 纯音频参考 | `draft` 样片模式 | `omni_reference_task_type` |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Seedance 2.5 | `doubao-seedance-2-5-260628` | `480p` `720p` `1080p` `4k` | `4–30` / `-1` | `mp4` / `mov` | 30 / 10 / 10 | 支持 | 支持（480p → 1080p/4k） | 支持（`reference` / `edit` / `extend`） |
+| Seedance 2.5 Flash | `doubao-seedance-2-5-flash-261115` | `480p` `720p` | `4–30` / `-1` | `mp4` / `mov` | 10 / 5 / 5 | 支持 | 不支持 | 支持 |
+| Seedance 2.0 | `doubao-seedance-2-0-260128` | `480p` `720p` `1080p` `4k` | `4–15` / `-1` | `mp4` | 9 / 3 / 3 | 不支持 | 不支持 | **不要发** |
+| Seedance 2.0 Fast | `doubao-seedance-2-0-fast-260128` | `480p` `720p` | `4–15` / `-1` | `mp4` | 9 / 3 / 3 | 不支持 | 不支持 | **不要发** |
+| Seedance 2.0 Mini | `doubao-seedance-2-0-mini-260615` | `480p` `720p` | `4–15` / `-1` | `mp4` | 9 / 3 / 3 | 不支持 | 不支持 | **不要发** |
+
+关键请求约束：
+- 首帧/首尾帧、`edit`、`extend` 下 `ratio` 必须为 `adaptive`；`edit` 下 `duration` 必须为 `-1`。
+- `tools: [{"type": "web_search"}]` 仅限纯文生视频。
+- 视频素材仅支持公网 HTTPS URL 或 `asset://...`，不支持 Base64。
+- 样片 Step 2（`draft_task`）严禁重复传 `prompt`、`ratio`、`duration`、`generate_audio`、`omni_reference_task_type`、`tools` 或参考素材。
+
+---
+
+## 7. fal.ai Google Nano Banana 3 全套端点（8 个）
+
+统一走 fal.ai 队列协议：`POST https://queue.fal.run/{endpoint}`，鉴权 `Authorization: Key <FAL_KEY>`，轮询 `status_url?logs=1` 直到 `COMPLETED` 再 `GET response_url`。
+
+共用枚举：
+- `aspect_ratio`：`auto`、`21:9`、`16:9`、`3:2`、`4:3`、`5:4`、`1:1`、`4:5`、`3:4`、`2:3`、`9:16`、`4:1`、`1:4`、`8:1`、`1:8`
+- `resolution`：`1K`、`2K`、`4K`、`8K`（8K 在 16:9 下约 `10880x6120`，PNG 约 100MB；4K/8K + `thinking_level: "high"` 可能耗时数分钟）
+- `output_format`：`png`、`jpeg`、`webp`
+- `background`：`auto`、`transparent`、`opaque`（`transparent` 要求 `output_format: "png"`，生成真 RGBA PNG）
+- `thinking_level`：`minimal`、`medium`、`high`
+- `safety_tolerance`：`"1"`–`"6"`（默认 `"4"`，仅 API 生效）
+
+| Endpoint | 用途 | 必填字段 | 核心可选字段 | 输出字段 |
+| --- | --- | --- | --- | --- |
+| `google/nano-banana-3` | 文生图（支持十六进制色值、字体指定、透明 PNG、8K） | `prompt` | `num_images`, `seed`, `aspect_ratio`, `output_format`, `resolution` (`1K`–`8K`), `background`, `thinking_level` (`medium`), `system_prompt`, `limit_generations`, `enable_web_search`, `enable_image_search`, `sync_mode`, `safety_tolerance` | `images[]`, `description` |
+| `google/nano-banana-3/edit` | 图生图 / 多轮一致编辑 / 遮罩局部编辑 / PDF·视频上下文 | `prompt` | 同文生图 + `image_urls`（最多 14 张）, `mask_url`（与 `image_urls[0]` 同尺寸二值 PNG，白>127 可改、黑<=127 保留）, `video_url`（<=15MB 或 YouTube URL）, `pdf_url`（<=15MB） | `images[]`, `description` |
+| `google/nano-banana-3/svg-layering` | **直出可编辑分层 SVG**（含命名 `<g>` 分组与实时可编辑文字） | `prompt` | `system_prompt`, `image_urls`（最多 14 张）, `aspect_ratio`, `resolution` (`1K`–`8K`), `thinking_level` (`medium`), `seed`, `sync_mode`, `safety_tolerance`（**不要发 `output_format` / `background`**） | `svg` (`image/svg+xml`), `preview_image` (PNG), `description` |
+| `google/nano-banana-3/layer-decomposition` | 3–6 层全画布对齐透明图层拆分 | `image_url` | `layers`（3–6 条有序图层描述，优先于 `num_layers`）, `num_layers`（3–6，默认 4）, `prompt`, `aspect_ratio`, `resolution`（默认 `2K`）, `thinking_level`（默认 `high`）, `seed`, `sync_mode`, `safety_tolerance` | `layers[]`（index 0 为补全底图，1..N 为透明前景）, `description` |
+| `google/nano-banana-3/upsample` | 批量超分放大（1–14 张，保持构图与比例） | `image_urls` | `resolution`（`2K` / `4K` / `8K`，默认 `2K`；`8K` 要求输入至少 `2K`）, `output_format`, `sync_mode`, `safety_tolerance` | `images[]`（与输入一一对应） |
+| `google/nano-banana-3/segment` | 文本或视觉标注多目标抠图 | `image_url` | `objects[]`, `marked_image_url`（红框/箭头标注解歧图）, `prompt`（若 `objects` 与 `marked_image_url` 均省略则必填）, `placement`（`original` / `centered`）, `aspect_ratio`, `resolution`（默认 `2K`）, `thinking_level`, `seed`, `sync_mode`, `safety_tolerance` | `images[]`（透明 RGBA PNG）, `description` |
+| `google/nano-banana-3/dense-perception` | 像素对齐深度图 / 3D 法线 / 实例分割图 | `image_url`, `task` | `task`: `instance_segmentation` / `metric_depth` / `surface_normals`; `target`（实例分割类别）, `prompt`（引导说明）, `aspect_ratio`, `resolution`（默认 `2K`）, `thinking_level`（默认 `high`）, `seed`, `sync_mode`, `safety_tolerance` | `image` (无损 PNG), `task`, `description` |
+| `google/nano-banana-3/video-to-image` | 视频 / YouTube 时序上下文生图 | `prompt`, `video_url` | `image_urls`（最多 14 张）, `num_images`, `seed`, `aspect_ratio`, `output_format`, `resolution`, `system_prompt`, `limit_generations`, `enable_web_search`, `thinking_level`, `sync_mode`, `safety_tolerance`（**不要发 `background`**） | `images[]`, `description` |

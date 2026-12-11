@@ -52,6 +52,14 @@ def get_json(client, url, headers, timeout=120):
         raise RuntimeError(_http_error(exc)) from exc
 
 
+def delete_json(client, url, headers, timeout=120):
+    try:
+        data, response_headers = client.request_json("DELETE", url, headers=headers, payload=None, timeout=timeout)
+        return data, response_headers
+    except urllib.error.HTTPError as exc:
+        raise RuntimeError(_http_error(exc)) from exc
+
+
 def _http_error(exc):
     try:
         raw = exc.read().decode("utf-8", errors="replace")
@@ -81,6 +89,10 @@ def ext_from_content_type(content_type, fallback="png"):
         return candidate
     if value in {"model/gltf-binary"}:
         return "glb"
+    if value == "video/mp4":
+        return "mp4"
+    if value == "video/quicktime":
+        return "mov"
     return fallback
 
 

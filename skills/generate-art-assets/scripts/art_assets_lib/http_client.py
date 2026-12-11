@@ -11,7 +11,8 @@ class HttpClient:
         req_headers = {"Content-Type": "application/json", **(headers or {})}
         request = urllib.request.Request(url, data=body, method=method, headers=req_headers)
         with urllib.request.urlopen(request, timeout=timeout) as response:
-            data = json.loads(response.read().decode("utf-8"))
+            raw = response.read().decode("utf-8")
+            data = json.loads(raw) if raw.strip() else {}
             return data, dict(response.headers)
 
     def request_form(self, method, url, headers=None, fields=None, files=None, timeout=120):
